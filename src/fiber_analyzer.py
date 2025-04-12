@@ -9,20 +9,35 @@ import os
 
 MAX_FILES = 30 # Maximum number of files allowed
 
+# --- Helper function to adjust color brightness ---
+def adjust_color_brightness(hex_color, factor):
+    """
+    Adjusts the brightness of a hex color string.
+
+    Args:
+        hex_color (str): Hex color string (e.g., '#RRGGBB').
+        factor (float): Factor to multiply RGB values by.
+                        < 1 darkens, > 1 lightens.
+
+    Returns:
+        str: Adjusted hex color string.
+    """
+    try:
+        hex_color = hex_color.lstrip('#')
+        rgb = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+        new_rgb = tuple(min(255, max(0, int(c * factor))) for c in rgb)
+        return f"#{new_rgb[0]:02x}{new_rgb[1]:02x}{new_rgb[2]:02x}"
+    except Exception as e:
+        print(f"Warning: Could not adjust color {hex_color}. Using original. Error: {e}")
+        return f"#{hex_color}" # Return original if conversion fails
+
+
 def parse_wrl(file_path):
     """
     Parses a VRML (.wrl) file to extract 3D point coordinates,
     keeping points from different blocks separate.
-
-    Args:
-        file_path (str): The path to the .wrl file.
-
-    Returns:
-        list: A list of lists, where each inner list contains [x, y, z]
-              coordinates from a single 'Coordinate { point [...] }' block.
-              Returns None if parsing fails or no points are found.
+    (Implementation is the same as V4)
     """
-    # Implementation is the same as V3, no changes needed here
     all_segments = []
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
@@ -66,14 +81,8 @@ def parse_wrl(file_path):
 def calculate_3d_line_properties(segments):
     """
     Calculates the principal direction vector, mean point for a fiber.
-
-    Args:
-        segments (list): A list of lists of [x, y, z] coordinates for a fiber.
-
-    Returns:
-        dict: Containing 'mean_point', 'direction_vector', 'all_points', or None if fails.
+    (Implementation is the same as V4)
     """
-    # Implementation is the same as V3, no changes needed here
     all_points = [point for segment in segments for point in segment]
     if not all_points or len(all_points) < 2:
         print("Error: Need at least two points for PCA.")
@@ -93,7 +102,7 @@ def calculate_3d_line_properties(segments):
 
 def align_vectors(vectors):
     """Aligns vectors to point roughly in the same direction."""
-    # Implementation is the same as V3, no changes needed here
+    # Implementation is the same as V4
     if not vectors: return []
     aligned_vectors = [vectors[0]]
     for v in vectors[1:]:
@@ -105,13 +114,12 @@ def align_vectors(vectors):
 
 def plot_multiple_fibers(fiber_data_list):
     """
-    Creates an interactive 3D plot of multiple fibers and their direction vectors,
-    allowing visibility control via the legend. Fibers and their vectors have
-    different colors.
+    Creates an interactive 3D plot of multiple fibers and their direction vectors.
+    Vector color is a darker shade of the fiber color.
+    Visibility control via the legend.
 
     Args:
-        fiber_data_list (list): A list of dictionaries, where each dict contains
-                                'filename', 'segments', and 'properties' for a fiber.
+        fiber_data_list (list): List of fiber data dictionaries.
     """
     if not fiber_data_list:
         print("No fiber data to plot.")
@@ -119,9 +127,7 @@ def plot_multiple_fibers(fiber_data_list):
         return
 
     fig = go.Figure()
-    # Use two different color scales for fibers and vectors
-    fiber_colors = pcolors.qualitative.Plotly
-    vector_colors = pcolors.qualitative.T10 # Another distinct scale
+    fiber_colors = pcolors.qualitative.Plotly # Base colors for fibers
 
     all_individual_vectors = []
     all_points_combined = []
@@ -132,9 +138,10 @@ def plot_multiple_fibers(fiber_data_list):
         properties = fiber_data['properties']
         segments = fiber_data['segments']
         filename = fiber_data['filename']
-        # Assign distinct colors for fiber and its vector
+
+        # Assign base color for fiber and adjust for vector
         fiber_color = fiber_colors[i % len(fiber_colors)]
-        vector_color = vector_colors[i % len(vector_colors)] # Use a different scale
+        vector_color = adjust_color_brightness(fiber_color, 0.7) # Make vector darker (70% brightness)
 
         # Store data for overall calculation
         all_individual_vectors.append(properties['direction_vector'])
@@ -148,15 +155,15 @@ def plot_multiple_fibers(fiber_data_list):
             if len(segment_array) > 1:
                 fig.add_trace(go.Scatter3d(
                     x=segment_array[:, 0], y=segment_array[:, 1], z=segment_array[:, 2],
-                    mode='lines', line=dict(color=fiber_color, width=2),
-                    name=filename if is_first_segment else None, # Show name only for first segment
-                    legendgroup=filename, # Group segments visually if needed, but allow separate toggling
-                    showlegend=is_first_segment # Legend entry only for the first segment representing the fiber
+                    mode='lines', line=dict(color=fiber_color, width=2), # Use fiber color
+                    name=filename if is_first_segment else None,
+                    legendgroup=filename,
+                    showlegend=is_first_segment
                 ))
-            elif len(segment_array) == 1: # Plot single point if segment has only one
+            elif len(segment_array) == 1:
                  fig.add_trace(go.Scatter3d(
                     x=segment_array[:, 0], y=segment_array[:, 1], z=segment_array[:, 2],
-                    mode='markers', marker=dict(size=3, color=fiber_color),
+                    mode='markers', marker=dict(size=3, color=fiber_color), # Use fiber color
                     name=filename if is_first_segment else None,
                     legendgroup=filename, showlegend=is_first_segment
                 ))
@@ -171,36 +178,30 @@ def plot_multiple_fibers(fiber_data_list):
         p2 = mean_pt + dir_vec * scale
         fig.add_trace(go.Scatter3d(
             x=[p1[0], p2[0]], y=[p1[1], p2[1]], z=[p1[2], p2[2]],
-            mode='lines', line=dict(color=vector_color, width=4), # Use the distinct vector color
-            name=f"Vector {filename}", # Unique name for legend entry
-            legendgroup=f"vector_{filename}", # Separate group for vector
-            showlegend=True # <<< Make sure vector has its own legend entry
+            mode='lines', line=dict(color=vector_color, width=4), # Use adjusted vector color
+            name=f"Vector {filename}",
+            legendgroup=f"vector_{filename}",
+            showlegend=True
         ))
 
     # --- Calculate and plot overall orientation ---
+    # (Logic is the same as V4)
     if processed_fibers_count > 0 and all_points_combined:
         aligned_vectors = align_vectors(all_individual_vectors)
         mean_vector = np.mean(aligned_vectors, axis=0)
-        overall_direction = np.zeros(3) # Default to zero vector if calculation fails
-
+        overall_direction = np.zeros(3)
         if np.linalg.norm(mean_vector) > 1e-6:
              overall_direction = mean_vector / np.linalg.norm(mean_vector)
-        elif aligned_vectors: # Fallback to PCA only if mean is zero but vectors exist
+        elif aligned_vectors:
              print("Warning: Mean direction vector is close to zero. Using PCA on vectors instead.")
              try:
                  pca_vectors = PCA(n_components=1)
                  pca_vectors.fit(np.array(aligned_vectors))
                  overall_direction = pca_vectors.components_[0]
-                 # Ensure consistent direction
-                 if np.dot(overall_direction, aligned_vectors[0]) < 0:
-                     overall_direction = -overall_direction
-             except Exception as pca_err:
-                 print(f"Error during PCA fallback for overall direction: {pca_err}")
-        else:
-             print("Warning: Could not determine overall direction.")
+                 if np.dot(overall_direction, aligned_vectors[0]) < 0: overall_direction = -overall_direction
+             except Exception as pca_err: print(f"Error during PCA fallback for overall direction: {pca_err}")
+        else: print("Warning: Could not determine overall direction.")
 
-
-        # Only plot if overall direction is non-zero
         if np.linalg.norm(overall_direction) > 1e-6:
             overall_mean_point = np.mean(np.array(all_points_combined), axis=0)
             combined_range = np.max(all_points_combined, axis=0) - np.min(all_points_combined, axis=0)
@@ -208,50 +209,36 @@ def plot_multiple_fibers(fiber_data_list):
             overall_scale = np.linalg.norm(valid_combined_range) * 0.5 if valid_combined_range.size > 0 else 20
             p1_overall = overall_mean_point - overall_direction * overall_scale
             p2_overall = overall_mean_point + overall_direction * overall_scale
-
             fig.add_trace(go.Scatter3d(
-                x=[p1_overall[0], p2_overall[0]],
-                y=[p1_overall[1], p2_overall[1]],
-                z=[p1_overall[2], p2_overall[2]],
-                mode='lines',
-                line=dict(color='black', width=8), # Prominent overall vector
-                name='Dirección General Promedio',
-                showlegend=True # Ensure overall vector is in legend
+                x=[p1_overall[0], p2_overall[0]], y=[p1_overall[1], p2_overall[1]], z=[p1_overall[2], p2_overall[2]],
+                mode='lines', line=dict(color='black', width=8),
+                name='Dirección General Promedio', showlegend=True
             ))
             print(f"Overall Direction Vector (Mean or PCA): {overall_direction}")
-        else:
-            print("Skipping plot of overall direction vector as it could not be determined.")
-
+        else: print("Skipping plot of overall direction vector.")
 
     # --- Configure layout ---
+    # (Layout configuration is the same as V4)
     fig.update_layout(
         title=f"Visualización de {processed_fibers_count} Fibras Nerviosas",
         scene=dict(
-            xaxis_title='X Coordenada',
-            yaxis_title='Y Coordenada',
-            zaxis_title='Z Coordenada',
-            aspectmode='data',
-            camera=dict(up=dict(x=0, y=1, z=0))
+            xaxis_title='X Coordenada', yaxis_title='Y Coordenada', zaxis_title='Z Coordenada',
+            aspectmode='data', camera=dict(up=dict(x=0, y=1, z=0))
         ),
         margin=dict(l=10, r=10, b=10, t=50),
         legend=dict(
-            title="Elementos (clic para ocultar/mostrar):", # Add title to legend
-            yanchor="top",
-            y=0.99,
-            xanchor="left",
-            x=0.01,
-            traceorder='normal' # Keep order as added or use 'grouped' if preferred
+            title="Elementos (clic para ocultar/mostrar):",
+            yanchor="top", y=0.99, xanchor="left", x=0.01,
+            traceorder='normal'
         )
-        # REMOVED updatemenus for custom button
     )
 
     fig.show()
 
-
 # --- GUI Function ---
 def select_and_process_files():
     """Handles multiple file selection, processing, and plotting."""
-    # Implementation is the same as V3, no changes needed here
+    # (Implementation is the same as V4)
     file_paths = filedialog.askopenfilenames(
         title=f"Selecciona hasta {MAX_FILES} archivos VRML (.wrl)",
         filetypes=[("VRML files", "*.wrl"), ("All files", "*.*")]
@@ -280,10 +267,9 @@ def select_and_process_files():
     if fiber_data_list: plot_multiple_fibers(fiber_data_list)
     elif not failed_files: messagebox.showinfo("Información", "No se encontraron datos válidos en los archivos seleccionados.")
 
-
 # --- Main Execution ---
 if __name__ == "__main__":
-    # Implementation is the same as V3, no changes needed here
+    # (Implementation is the same as V4)
     root = tk.Tk()
     root.title("Analizador Múltiple Fibras WRL")
     root.geometry("350x100")
