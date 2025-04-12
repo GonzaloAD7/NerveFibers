@@ -7,7 +7,7 @@ from file_parser import parse_wrl
 from analysis import calculate_3d_line_properties
 from visualization import plot_multiple_fibers
 
-MAX_FILES = 30 # Configuration constant
+MAX_FILES = 50 # Configuration constant
 
 def select_and_process_files(root_window):
     """
