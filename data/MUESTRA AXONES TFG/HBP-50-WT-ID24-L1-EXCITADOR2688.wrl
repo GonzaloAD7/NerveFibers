@@ -1,0 +1,128 @@
+#VRML V2.0 utf8
+# VRML file written by the visualization toolkit
+
+    Background {
+    skyColor [0.000000 0.000000 0.000000, ]
+    }
+     Viewpoint
+      {
+      fieldOfView 0.523599
+      position 4665.000000 3980.000000 -18324.070000
+      description "Default View"
+      orientation 1 -6.12303e-17 0 3.14159
+      }
+    NavigationInfo {
+      type ["EXAMINE","FLY"]
+      speed 4.000000
+      headlight FALSE}
+
+    DirectionalLight { ambientIntensity 1 intensity 0 # ambient light
+      color 1.000000 1.000000 1.000000 }
+
+    DirectionalLight {
+      direction 0.000000 0.000000 1.000000
+      color 1.000000 1.000000 1.000000
+      intensity 1.000000
+      on TRUE
+      }
+    Transform {
+      translation 0 0 0
+      rotation 0 0 1 0
+      scale 1 1 1
+      children [
+      ]
+    }
+    Transform {
+      translation 0 0 0
+      rotation 0 0 1 0
+      scale 1 1 1
+      children [
+        Shape {
+          appearance Appearance {
+            material Material {
+              ambientIntensity 0
+              emissiveColor 0 0 0
+              diffuseColor 0 1 0.917647
+              specularColor 0 0 0
+              shininess 0.0078125
+              transparency 0
+              }
+            }
+          geometry IndexedLineSet {
+            coord DEF VTKcoordinates Coordinate {
+              point [
+              8175 1255 0,
+              7750 1225 0,
+              7460 1450 0,
+              7230 1525 0,
+              7190 1525 60,
+              7160 1525 120,
+              6910 1720 180,
+              6705 1955 320,
+              6425 2110 400,
+              6130 2300 460,
+              5810 2400 500,
+              5600 2440 560,
+              5390 2435 620,
+              5220 2305 700,
+              4945 2305 780,
+              4790 2345 880,
+              4615 2430 1000,
+              4530 2330 1280,
+              4390 2335 1360,
+              4245 2285 1460,
+              4015 2280 1520,
+              3760 2270 1620,
+              3480 2290 1700,
+              3190 2345 1780,
+              3025 2415 1820,
+              2780 2490 1900,
+              2460 2550 2000,
+              2370 2595 2060,
+              2210 2770 2140,
+              1930 2705 2220,
+              1765 2805 2300,
+              1525 2960 2380,
+              1325 3170 2460,
+              1210 3260 2540,
+              ]
+            }
+            coordIndex  [
+              0, 1, -1,
+              1, 2, -1,
+              2, 3, -1,
+              3, 4, -1,
+              4, 5, -1,
+              5, 6, -1,
+              6, 7, -1,
+              7, 8, -1,
+              8, 9, -1,
+              9, 10, -1,
+              10, 11, -1,
+              11, 12, -1,
+              12, 13, -1,
+              13, 14, -1,
+              14, 15, -1,
+              15, 16, -1,
+              16, 17, -1,
+              17, 18, -1,
+              18, 19, -1,
+              19, 20, -1,
+              20, 21, -1,
+              21, 22, -1,
+              22, 23, -1,
+              23, 24, -1,
+              24, 25, -1,
+              25, 26, -1,
+              26, 27, -1,
+              27, 28, -1,
+              28, 29, -1,
+              29, 30, -1,
+              30, 31, -1,
+              31, 32, -1,
+              32, 33, -1,
+            ]
+          }
+        }
+      ]
+    }

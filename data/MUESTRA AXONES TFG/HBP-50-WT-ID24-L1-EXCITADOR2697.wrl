@@ -1,0 +1,104 @@
+#VRML V2.0 utf8
+# VRML file written by the visualization toolkit
+
+    Background {
+    skyColor [0.000000 0.000000 0.000000, ]
+    }
+     Viewpoint
+      {
+      fieldOfView 0.523599
+      position 7092.500000 7230.000000 -7739.730000
+      description "Default View"
+      orientation 1 -6.12303e-17 0 3.14159
+      }
+    NavigationInfo {
+      type ["EXAMINE","FLY"]
+      speed 4.000000
+      headlight FALSE}
+
+    DirectionalLight { ambientIntensity 1 intensity 0 # ambient light
+      color 1.000000 1.000000 1.000000 }
+
+    DirectionalLight {
+      direction 0.000000 0.000000 1.000000
+      color 1.000000 1.000000 1.000000
+      intensity 1.000000
+      on TRUE
+      }
+    Transform {
+      translation 0 0 0
+      rotation 0 0 1 0
+      scale 1 1 1
+      children [
+      ]
+    }
+    Transform {
+      translation 0 0 0
+      rotation 0 0 1 0
+      scale 1 1 1
+      children [
+        Shape {
+          appearance Appearance {
+            material Material {
+              ambientIntensity 0
+              emissiveColor 0 0 0
+              diffuseColor 0 1 0.917647
+              specularColor 0 0 0
+              shininess 0.0078125
+              transparency 0
+              }
+            }
+          geometry IndexedLineSet {
+            coord DEF VTKcoordinates Coordinate {
+              point [
+              6115 9055 700,
+              6130 8920 700,
+              6155 8755 700,
+              6415 8415 800,
+              6550 8145 800,
+              6685 7755 800,
+              6845 7470 700,
+              6870 7190 740,
+              6900 6905 780,
+              7060 6675 860,
+              7085 6455 860,
+              7150 6180 860,
+              7270 5865 860,
+              7385 5805 800,
+              7525 5800 720,
+              7635 5800 640,
+              7675 5785 580,
+              7730 5760 500,
+              7850 5695 380,
+              7945 5600 220,
+              8030 5525 80,
+              8070 5405 0,
+              ]
+            }
+            coordIndex  [
+              0, 1, -1,
+              1, 2, -1,
+              2, 3, -1,
+              3, 4, -1,
+              4, 5, -1,
+              5, 6, -1,
+              6, 7, -1,
+              7, 8, -1,
+              8, 9, -1,
+              9, 10, -1,
+              10, 11, -1,
+              11, 12, -1,
+              12, 13, -1,
+              13, 14, -1,
+              14, 15, -1,
+              15, 16, -1,
+              16, 17, -1,
+              17, 18, -1,
+              18, 19, -1,
+              19, 20, -1,
+              20, 21, -1,
+            ]
+          }
+        }
+      ]
+    }
