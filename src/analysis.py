@@ -10,7 +10,7 @@ def calculate_3d_line_properties(segments):
 
     Returns:
         dict: Containing 'mean_point', 'direction_vector', 'all_points',
-                or None if calculation fails (e.g., not enough points).
+              or None if calculation fails (e.g., not enough points).
     """
     # Flatten segments into a single list of points
     all_points = [point for segment in segments for point in segment]
@@ -35,8 +35,8 @@ def calculate_3d_line_properties(segments):
         # Normalize the direction vector
         norm = np.linalg.norm(direction_vector)
         if norm < 1e-9: # Avoid division by zero if vector is tiny
-                print("Warning: Direction vector norm is close to zero.")
-                return None # Cannot determine direction reliably
+             print("Warning: Direction vector norm is close to zero.")
+             return None # Cannot determine direction reliably
 
         direction_vector = direction_vector / norm
 
@@ -48,6 +48,42 @@ def calculate_3d_line_properties(segments):
     except Exception as e:
         print(f"An error occurred during PCA calculation: {e}")
         return None # Indicate failure
+
+def calculate_vector_angles(direction_vector):
+    """
+    Calculates the angles (in degrees) a 3D vector makes with the positive X, Y, Z axes.
+
+    Args:
+        direction_vector (np.array): A normalized 3D direction vector.
+
+    Returns:
+        dict: A dictionary with angles {'x': angle_x, 'y': angle_y, 'z': angle_z} in degrees,
+              or None if input is invalid.
+    """
+    if direction_vector is None or direction_vector.shape != (3,):
+        return None
+    try:
+        # Ensure vector is normalized (it should be, but double-check)
+        norm = np.linalg.norm(direction_vector)
+        if norm < 1e-9:
+            return {'x': 90.0, 'y': 90.0, 'z': 90.0} # Or None, depending on desired behavior for zero vector
+
+        unit_vector = direction_vector / norm
+
+        # Clamp values slightly inside [-1, 1] due to potential floating point inaccuracies
+        # Use the components directly for angles with positive axes
+        clamped_vector = np.clip(unit_vector, -1.0, 1.0)
+
+        # Angles with POSITIVE axes
+        angles_rad = np.arccos(clamped_vector)
+        angles_deg = np.degrees(angles_rad)
+
+        return {'x': angles_deg[0], 'y': angles_deg[1], 'z': angles_deg[2]}
+
+    except Exception as e:
+        print(f"Error calculating angles: {e}")
+        return None
+
 
 def align_vectors(vectors):
     """
