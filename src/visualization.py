@@ -35,7 +35,7 @@ def vector_to_polar_coords(vector):
     """
     Converts a 3D vector to polar coordinates for the new plot.
     r = sin(inclination_theta_rad) -> 0 for vertical, 1 for horizontal
-    theta_polar = azimuth_phi_deg
+    theta_polar = azimuth_phi_deg (adjusted to 0-360 range)
     """
     x, y, z = vector
     norm_xyz = np.linalg.norm(vector)
@@ -57,6 +57,11 @@ def vector_to_polar_coords(vector):
         azimuth_phi_rad = np.arctan2(y, x)
 
     azimuth_phi_deg = np.degrees(azimuth_phi_rad) # Convert to degrees for Plotly polar
+
+    # Adjust to 0-360 range
+    if azimuth_phi_deg < 0:
+        azimuth_phi_deg += 360
+
     return r_polar, azimuth_phi_deg
 
 
@@ -78,7 +83,7 @@ def plot_multiple_fibers(fiber_data_list):
         rows=2, cols=2,
         specs=[[{'type': 'scene', 'rowspan': 2}, {'type': 'scene'}],
                [None,                             {'type': 'polar'}]],
-        subplot_titles=("Visualización Espacial de Fibras", "Esfera de Dirección General", "Mapa Polar de Direcciones"),
+        subplot_titles=("Visualización Espacial de Fibras", "Esfera de Dirección General", "Mapa Polar de Direcciones (0°-360°)"),
         vertical_spacing=0.1, # Adjust spacing if needed
         horizontal_spacing=0.05
     )
@@ -222,7 +227,7 @@ def plot_multiple_fibers(fiber_data_list):
                      zaxis=dict(range=[-1.2*sphere_radius, 1.2*sphere_radius], autorange=False, zeroline=True, showticklabels=True, title='Z')),
         polar1=dict(domain=dict(x=[0.55, 1.0], y=[0.0, 0.45]), # Bottom-Right
                      radialaxis=dict(visible=True, range=[0, 1], tickvals=[0, 0.5, 1], ticktext=['Vertical', '45°', 'Horizontal']),
-                     angularaxis=dict(visible=True, direction="clockwise", period=360)),
+                     angularaxis=dict(visible=True, direction="clockwise", period=360, rotation=90)), # rotation=90 to put 0 at top
 
         margin=dict(l=10, r=10, b=10, t=100),
         showlegend=False,
