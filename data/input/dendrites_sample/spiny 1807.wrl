@@ -1,0 +1,523 @@
+#VRML V2.0 utf8
+# VRML file written by the visualization toolkit
+
+    Background {
+    skyColor [0.000000 0.000000 0.000000, ]
+    }
+     Viewpoint
+      {
+      fieldOfView 0.523599
+      position 3177.500000 6615.000000 -13564.250000
+      description "Default View"
+      orientation 1 -6.12303e-17 0 3.14159
+      }
+    NavigationInfo {
+      type ["EXAMINE","FLY"]
+      speed 4.000000
+      headlight FALSE}
+
+    DirectionalLight { ambientIntensity 1 intensity 0 # ambient light
+      color 1.000000 1.000000 1.000000 }
+
+    DirectionalLight {
+      direction 0.000000 0.000000 1.000000
+      color 1.000000 1.000000 1.000000
+      intensity 1.000000
+      on TRUE
+      }
+    Transform {
+      translation 0 0 0
+      rotation 0 0 1 0
+      scale 1 1 1
+      children [
+        Shape {
+          appearance Appearance {
+            material Material {
+              ambientIntensity 0
+              diffuseColor 1 1 1
+              specularColor 0 0 0
+              shininess 0.0078125
+              transparency 0
+              }
+            }
+          geometry IndexedLineSet {
+            coord DEF VTKcoordinates Coordinate {
+              point [
+              4475 8015 0,
+              4535 7680 220,
+              4475 7385 540,
+              4135 7230 740,
+              4005 6940 1060,
+              3725 6730 1460,
+              3660 6535 1860,
+              3630 6285 2240,
+              3410 6155 2580,
+              3245 5910 2900,
+              3190 5620 3140,
+              2965 5375 3480,
+              2885 5215 3780,
+              2710 5140 4280,
+              2780 5015 4580,
+              2645 5135 5100,
+              2565 5040 5280,
+              2915 5210 4580,
+              2930 5210 4580,
+              3160 5375 4580,
+              3170 5395 4580,
+              3345 5615 4420,
+              3530 5895 4420,
+              3485 6245 4320,
+              3525 6465 4320,
+              3660 6745 4300,
+              3660 6760 4300,
+              3700 7005 4300,
+              3700 7020 4300,
+              3615 7075 4320,
+              3540 6960 4300,
+              2735 5095 4380,
+              2410 4925 4380,
+              2285 5035 4380,
+              2070 5290 4260,
+              1790 5650 4260,
+              1545 5975 4260,
+              1540 5990 4260,
+              1520 6010 4260,
+              1205 6150 4240,
+              975 6145 4160,
+              940 6210 4160,
+              2850 5200 3880,
+              3095 5080 3880,
+              3340 5055 3880,
+              3520 4955 3880,
+              3915 4730 3960,
+              3935 4715 3960,
+              4235 4600 3960,
+              4540 4525 4060,
+              4555 4525 4060,
+              4780 4475 4060,
+              4800 4470 4060,
+              5010 4415 4060,
+              5020 4410 4060,
+              5210 4370 4060,
+              5325 4345 4220,
+              5300 4350 4180,
+              5430 4260 4060,
+              2790 5175 4060,
+              2580 4955 3740,
+              2940 5325 3580,
+              3160 5220 3580,
+              3385 5075 3580,
+              3495 5250 3560,
+              3560 5440 3560,
+              3460 5775 3680,
+              3365 5715 3760,
+              3020 5920 2900,
+              2715 5865 2840,
+              2490 5800 2760,
+              2200 5705 2640,
+              2030 5655 2580,
+              1810 5700 2380,
+              1665 5845 2280,
+              1580 5985 2160,
+              1595 5965 2180,
+              1595 6030 2120,
+              3650 6465 1960,
+              3985 6290 1900,
+              4270 6080 1820,
+              4335 5895 1820,
+              4350 5750 1780,
+              4355 5665 1840,
+              4475 5720 1820,
+              3655 6495 1920,
+              3425 6685 1920,
+              3365 7045 1920,
+              3360 7060 1920,
+              3355 7110 1920,
+              3240 7675 1860,
+              3235 7915 1720,
+              3405 8160 1620,
+              3270 8545 1600,
+              3130 8760 1600,
+              3135 8855 1560,
+              3020 8810 1400,
+              3080 8835 1480,
+              3065 8970 1480,
+              ]
+            }
+            color DEF VTKcolors Color {
+              color [
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+            ]
+          }
+            coordIndex  [
+              0, 1, -1,
+              1, 2, -1,
+              2, 3, -1,
+              3, 4, -1,
+              4, 5, -1,
+              5, 6, -1,
+              6, 85, -1,
+              7, 8, -1,
+              7, 78, -1,
+              8, 9, -1,
+              9, 10, -1,
+              9, 68, -1,
+              10, 11, -1,
+              11, 61, -1,
+              12, 42, -1,
+              12, 61, -1,
+              13, 31, -1,
+              13, 59, -1,
+              14, 31, -1,
+              14, 15, -1,
+              14, 17, -1,
+              15, 16, -1,
+              17, 18, -1,
+              18, 19, -1,
+              19, 20, -1,
+              20, 21, -1,
+              21, 22, -1,
+              22, 23, -1,
+              23, 24, -1,
+              24, 25, -1,
+              25, 26, -1,
+              26, 27, -1,
+              27, 28, -1,
+              28, 29, -1,
+              31, 32, -1,
+              32, 33, -1,
+              33, 34, -1,
+              34, 35, -1,
+              35, 36, -1,
+              36, 37, -1,
+              37, 38, -1,
+              38, 39, -1,
+              39, 40, -1,
+              40, 41, -1,
+              42, 43, -1,
+              42, 59, -1,
+              43, 44, -1,
+              44, 45, -1,
+              45, 46, -1,
+              46, 47, -1,
+              47, 48, -1,
+              48, 49, -1,
+              49, 50, -1,
+              50, 51, -1,
+              51, 52, -1,
+              52, 53, -1,
+              53, 54, -1,
+              54, 55, -1,
+              55, 57, -1,
+              56, 57, -1,
+              61, 62, -1,
+              62, 63, -1,
+              63, 64, -1,
+              64, 65, -1,
+              65, 66, -1,
+              66, 67, -1,
+              68, 69, -1,
+              69, 70, -1,
+              70, 71, -1,
+              71, 72, -1,
+              72, 73, -1,
+              73, 74, -1,
+              74, 76, -1,
+              75, 76, -1,
+              78, 79, -1,
+              78, 85, -1,
+              79, 80, -1,
+              80, 81, -1,
+              81, 82, -1,
+              82, 83, -1,
+              85, 86, -1,
+              86, 87, -1,
+              87, 88, -1,
+              88, 89, -1,
+              89, 90, -1,
+              90, 91, -1,
+              91, 92, -1,
+              92, 93, -1,
+              93, 94, -1,
+              94, 95, -1,
+              95, 97, -1,
+              96, 97, -1,
+            ]
+          }
+        }
+      ]
+    }
+    Transform {
+      translation 0 0 0
+      rotation 0 0 1 0
+      scale 1 1 1
+      children [
+        Shape {
+          appearance Appearance {
+            material Material {
+              ambientIntensity 0
+              diffuseColor 1 1 1
+              specularColor 0 0 0
+              shininess 0.0078125
+              transparency 0
+              }
+            texture PixelTexture {
+              image 256 1 4
+0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffff00
+0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffff00 0xffffffff
+0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff               }
+            }
+          geometry IndexedLineSet {
+            coord DEF VTKcoordinates Coordinate {
+              point [
+              4475 8015 0,
+              4535 7680 220,
+              4475 7385 540,
+              4135 7230 740,
+              4005 6940 1060,
+              3725 6730 1460,
+              3660 6535 1860,
+              3630 6285 2240,
+              3410 6155 2580,
+              3245 5910 2900,
+              3190 5620 3140,
+              2965 5375 3480,
+              2885 5215 3780,
+              2710 5140 4280,
+              2780 5015 4580,
+              2645 5135 5100,
+              2565 5040 5280,
+              2915 5210 4580,
+              2930 5210 4580,
+              3160 5375 4580,
+              3170 5395 4580,
+              3345 5615 4420,
+              3530 5895 4420,
+              3485 6245 4320,
+              3525 6465 4320,
+              3660 6745 4300,
+              3660 6760 4300,
+              3700 7005 4300,
+              3700 7020 4300,
+              3615 7075 4320,
+              3540 6960 4300,
+              2735 5095 4380,
+              2410 4925 4380,
+              2285 5035 4380,
+              2070 5290 4260,
+              1790 5650 4260,
+              1545 5975 4260,
+              1540 5990 4260,
+              1520 6010 4260,
+              1205 6150 4240,
+              975 6145 4160,
+              940 6210 4160,
+              2850 5200 3880,
+              3095 5080 3880,
+              3340 5055 3880,
+              3520 4955 3880,
+              3915 4730 3960,
+              3935 4715 3960,
+              4235 4600 3960,
+              4540 4525 4060,
+              4555 4525 4060,
+              4780 4475 4060,
+              4800 4470 4060,
+              5010 4415 4060,
+              5020 4410 4060,
+              5210 4370 4060,
+              5325 4345 4220,
+              5300 4350 4180,
+              5430 4260 4060,
+              2790 5175 4060,
+              2580 4955 3740,
+              2940 5325 3580,
+              3160 5220 3580,
+              3385 5075 3580,
+              3495 5250 3560,
+              3560 5440 3560,
+              3460 5775 3680,
+              3365 5715 3760,
+              3020 5920 2900,
+              2715 5865 2840,
+              2490 5800 2760,
+              2200 5705 2640,
+              2030 5655 2580,
+              1810 5700 2380,
+              1665 5845 2280,
+              1580 5985 2160,
+              1595 5965 2180,
+              1595 6030 2120,
+              3650 6465 1960,
+              3985 6290 1900,
+              4270 6080 1820,
+              4335 5895 1820,
+              4350 5750 1780,
+              4355 5665 1840,
+              4475 5720 1820,
+              3655 6495 1920,
+              3425 6685 1920,
+              3365 7045 1920,
+              3360 7060 1920,
+              3355 7110 1920,
+              3240 7675 1860,
+              3235 7915 1720,
+              3405 8160 1620,
+              3270 8545 1600,
+              3130 8760 1600,
+              3135 8855 1560,
+              3020 8810 1400,
+              3080 8835 1480,
+              3065 8970 1480,
+              ]
+            }
+            color DEF VTKcolors Color {
+              color [
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+           0 0 1,
+            ]
+          }
+            coordIndex  [
+              28, 30, -1,
+              57, 58, -1,
+              59, 60, -1,
+              76, 77, -1,
+              81, 84, -1,
+              97, 98, -1,
+            ]
+          }
+        }
+      ]
+    }
+    Transform {
+      translation -836.935 10092.2 10366.8
+      rotation 0.994338 -0.0239028 0.103545 3.59285
+      scale 1 1 1
+      children [
+      ]
+    }
