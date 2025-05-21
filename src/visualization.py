@@ -2,10 +2,12 @@ import numpy as np
 import plotly.graph_objects as go
 import plotly.colors as pcolors
 from plotly.subplots import make_subplots
-from sklearn.decomposition import PCA
-from analysis import align_vectors, calculate_vector_angles # Assuming calculate_vector_angles gives inclination for polar plot
+# from sklearn.decomposition import PCA # No longer needed here for overall direction
+# Import from sibling module analysis
+from analysis import calculate_vector_angles, calculate_robust_overall_direction # Removed align_vectors
 
 # --- Helper function to adjust color brightness ---
+# (Keep the adjust_color_brightness function as it was)
 def adjust_color_brightness(hex_color, factor):
     """Adjusts the brightness of a hex color string."""
     try:
@@ -22,6 +24,7 @@ def adjust_color_brightness(hex_color, factor):
         else: return '#CCCCCC' # Fallback
 
 # --- Function to generate sphere points for Surface plot ---
+# (Keep create_sphere_surface as it was)
 def create_sphere_surface(radius, resolution=50):
     """Generates points for a sphere surface plot."""
     u = np.linspace(0, 2 * np.pi, resolution)
@@ -31,6 +34,8 @@ def create_sphere_surface(radius, resolution=50):
     z = radius * np.outer(np.ones(np.size(u)), np.cos(v))
     return x, y, z
 
+# --- Function to convert vector to polar coordinates ---
+# (Keep vector_to_polar_coords as it was)
 def vector_to_polar_coords(vector):
     """
     Converts a 3D vector to polar coordinates for the new plot.
@@ -39,41 +44,21 @@ def vector_to_polar_coords(vector):
     """
     x, y, z = vector
     norm_xyz = np.linalg.norm(vector)
-    if norm_xyz < 1e-9: # Zero vector
-        return 0, 0 # r=0, theta_polar=0
-
-    # Inclination theta (angle with Z-axis, 0 to pi)
+    if norm_xyz < 1e-9: return 0, 0
     inclination_theta_rad = np.arccos(z / norm_xyz)
-
-    # Radius for polar plot: r = sin(inclination_theta)
-    # This makes r=0 for vertical vectors (theta=0 or pi) and r=1 for horizontal (theta=pi/2)
     r_polar = np.sin(inclination_theta_rad)
-
-    # Azimuth phi (angle in XY plane, -pi to pi)
     norm_xy = np.linalg.norm([x, y])
-    if norm_xy < 1e-9: # Vector lies on Z axis
-        azimuth_phi_rad = 0.0
-    else:
-        azimuth_phi_rad = np.arctan2(y, x)
-
-    azimuth_phi_deg = np.degrees(azimuth_phi_rad) # Convert to degrees for Plotly polar
-
-    # Adjust to 0-360 range
-    if azimuth_phi_deg < 0:
-        azimuth_phi_deg += 360
-
+    if norm_xy < 1e-9: azimuth_phi_rad = 0.0
+    else: azimuth_phi_rad = np.arctan2(y, x)
+    azimuth_phi_deg = np.degrees(azimuth_phi_rad)
+    if azimuth_phi_deg < 0: azimuth_phi_deg += 360
     return r_polar, azimuth_phi_deg
 
 
 def plot_multiple_fibers(fiber_data_list):
     """
-    Creates an interactive figure with three subplots:
-    1. Left (3D Scene, spans 2 rows): Fibers and selectable vectors.
-    2. Top-Right (3D Scene): Sphere with an arrow for overall average direction.
-    3. Bottom-Right (Polar Plot): Polar representation of individual and average directions.
-
-    Args:
-        fiber_data_list (list): List of fiber data dictionaries.
+    Creates an interactive figure with three subplots.
+    Overall average direction is now calculated robustly.
     """
     if not fiber_data_list:
         print("No fiber data to plot.")
@@ -84,8 +69,7 @@ def plot_multiple_fibers(fiber_data_list):
         specs=[[{'type': 'scene', 'rowspan': 2}, {'type': 'scene'}],
                [None,                             {'type': 'polar'}]],
         subplot_titles=("Visualización Espacial de Fibras", "Esfera de Dirección General", "Mapa Polar de Direcciones (0°-360°)"),
-        vertical_spacing=0.1, # Adjust spacing if needed
-        horizontal_spacing=0.05
+        vertical_spacing=0.1, horizontal_spacing=0.05
     )
 
     fiber_colors = pcolors.qualitative.Plotly
@@ -96,6 +80,7 @@ def plot_multiple_fibers(fiber_data_list):
     subplot1_current_trace_idx = 0
 
     # --- Pass 1: Prepare data and add Fiber Traces to Subplot 1 (scene1) ---
+    # (No changes in this section)
     for i, fiber_data in enumerate(fiber_data_list):
         properties = fiber_data.get('properties'); segments = fiber_data.get('segments')
         filename = fiber_data.get('filename', f'Fibra {i+1}')
@@ -114,6 +99,7 @@ def plot_multiple_fibers(fiber_data_list):
     num_fiber_traces = len(subplot1_trace_indices['fiber'])
 
     # --- Pass 2: Add Individual Vector Traces to Subplot 1 (scene1, Initially Invisible) ---
+    # (No changes in this section)
     for i, vec_props in enumerate(all_individual_vectors_props):
         mean_pt = vec_props['mean_point']; dir_vec = vec_props['vector']; color = vec_props['color']
         fiber_points_array = np.array(vec_props['all_points']); scale = 10
@@ -123,128 +109,90 @@ def plot_multiple_fibers(fiber_data_list):
         subplot1_trace_indices['individual_vector'].append(subplot1_current_trace_idx); subplot1_current_trace_idx += 1
     num_individual_vector_traces = len(subplot1_trace_indices['individual_vector'])
 
-    # --- Pass 3: Calculate Overall Vector and Add Trace to Subplot 1 (scene1, Initially Invisible) ---
+    # --- Pass 3: Calculate Overall Vector (ROBUSTLY) and Add Trace to Subplot 1 (scene1, Initially Invisible) ---
     overall_vector_text = "<b>Dirección General Promedio</b><br>No determinada"; overall_direction = None; overall_vector_present = False
     if processed_fibers_count > 0 and all_points_combined:
-        individual_vectors = [vp['vector'] for vp in all_individual_vectors_props]; aligned_vectors = align_vectors(individual_vectors); mean_vector = np.mean(aligned_vectors, axis=0) if aligned_vectors else np.zeros(3)
-        if np.linalg.norm(mean_vector) > 1e-6: overall_direction = mean_vector / np.linalg.norm(mean_vector)
-        elif aligned_vectors:
-             try:
-                 vectors_array = np.array(aligned_vectors)
-                 if vectors_array.ndim != 2 or vectors_array.shape[1] != 3 or vectors_array.shape[0] == 0: raise ValueError("Aligned vectors array empty/incorrect shape.")
-                 pca_vectors = PCA(n_components=1); pca_vectors.fit(vectors_array); calculated_direction = pca_vectors.components_[0]
-                 if np.dot(calculated_direction, aligned_vectors[0]) < 0: overall_direction = -calculated_direction
-                 else: overall_direction = calculated_direction
-             except Exception as pca_err: print(f"Error during PCA fallback: {pca_err}"); overall_direction = None
+        individual_vectors_for_overall_calc = [vp['vector'] for vp in all_individual_vectors_props if vp.get('vector') is not None]
+
+        if individual_vectors_for_overall_calc:
+            overall_direction = calculate_robust_overall_direction(individual_vectors_for_overall_calc) # USE NEW FUNCTION
+        else:
+            overall_direction = None
+
         if overall_direction is not None and np.linalg.norm(overall_direction) > 1e-6:
-            angles = calculate_vector_angles(overall_direction) # For text annotation
+            # (Rest of the plotting logic for overall vector remains the same)
+            angles = calculate_vector_angles(overall_direction)
             if angles: overall_vector_text = (f"<b>Dirección General Promedio</b><br>" f"Vector: [{overall_direction[0]:.3f}, {overall_direction[1]:.3f}, {overall_direction[2]:.3f}]<br>" f"Ángulos (°): X={angles['x']:.1f}, Y={angles['y']:.1f}, Z={angles['z']:.1f}")
             else: overall_vector_text = (f"<b>Dirección General Promedio</b><br>" f"Vector: [{overall_direction[0]:.3f}, {overall_direction[1]:.3f}, {overall_direction[2]:.3f}]<br>" f"Ángulos (°): Error")
             overall_mean_point = np.mean(np.array(all_points_combined), axis=0); combined_range = np.ptp(np.array(all_points_combined), axis=0); valid_combined_range = combined_range[combined_range > 1e-6]; overall_scale = np.linalg.norm(valid_combined_range) * 0.5 if valid_combined_range.size > 0 else 20
             p1_overall = overall_mean_point - overall_direction * overall_scale; p2_overall = overall_mean_point + overall_direction * overall_scale
             fig.add_trace(go.Scatter3d(x=[p1_overall[0], p2_overall[0]], y=[p1_overall[1], p2_overall[1]], z=[p1_overall[2], p2_overall[2]], mode='lines', line=dict(color='black', width=8), name='Dirección General Promedio', visible=False, showlegend=False, hoverinfo='name'), row=1, col=1)
             subplot1_trace_indices['overall_vector'] = subplot1_current_trace_idx; subplot1_current_trace_idx += 1; overall_vector_present = True
-        else: print("Skipping overall direction vector."); overall_direction = None; overall_vector_present = False
+        else:
+            print("Skipping overall direction vector as it could not be determined robustly.")
+            overall_direction = None # Ensure it's None if not determined
+            overall_vector_present = False
 
     # --- Pass 4: Add Sphere and Arrow to Subplot 2 (scene2) ---
+    # (No changes in this section)
     sphere_radius = 1.0
-    sphere_x, sphere_y, sphere_z = create_sphere_surface(sphere_radius, resolution=30) # Reduced resolution for performance
+    sphere_x, sphere_y, sphere_z = create_sphere_surface(sphere_radius, resolution=30)
     fig.add_trace(go.Surface(x=sphere_x, y=sphere_y, z=sphere_z, opacity=0.4, colorscale=[[0, 'rgb(200,200,255)'], [1, 'rgb(200,200,255)']], showscale=False, name="Esfera Ref.", hoverinfo='skip', showlegend=False), row=1, col=2)
-    if overall_vector_present:
+    if overall_vector_present: # Check again, as robust calculation might fail
         arrow_color = 'black'; arrow_shaft_width = 5; arrow_head_size_ref = 0.20
         arrow_end_point = overall_direction * sphere_radius
         fig.add_trace(go.Scatter3d(x=[0, arrow_end_point[0]], y=[0, arrow_end_point[1]], z=[0, arrow_end_point[2]], mode='lines', line=dict(color=arrow_color, width=arrow_shaft_width), hoverinfo='skip', showlegend=False), row=1, col=2)
         fig.add_trace(go.Cone(x=[arrow_end_point[0]], y=[arrow_end_point[1]], z=[arrow_end_point[2]], u=[overall_direction[0]], v=[overall_direction[1]], w=[overall_direction[2]], colorscale=[[0, arrow_color], [1, arrow_color]], sizeref=arrow_head_size_ref, anchor="tip", showscale=False, name="Dir. Gen. Flecha", hoverinfo="name", showlegend=False), row=1, col=2)
 
     # --- Pass 5: Add Polar Plot to Subplot 3 (polar1) ---
+    # (No changes in this section)
     polar_r_indiv, polar_theta_indiv, polar_colors_indiv, polar_hover_indiv = [], [], [], []
     for vec_props in all_individual_vectors_props:
         r, theta_deg = vector_to_polar_coords(vec_props['vector'])
-        polar_r_indiv.append(r)
-        polar_theta_indiv.append(theta_deg)
-        polar_colors_indiv.append(vec_props['base_color'])
+        polar_r_indiv.append(r); polar_theta_indiv.append(theta_deg); polar_colors_indiv.append(vec_props['base_color'])
         polar_hover_indiv.append(f"{vec_props['filename']}<br>r: {r:.2f}, θ: {theta_deg:.1f}°")
-
     if polar_r_indiv:
-        fig.add_trace(go.Scatterpolar(
-            r=polar_r_indiv,
-            theta=polar_theta_indiv,
-            mode='markers',
-            marker=dict(color=polar_colors_indiv, size=8, line=dict(color='black', width=0.5)),
-            hovertext=polar_hover_indiv,
-            hoverinfo="text",
-            name="Fibras Individuales (Polar)",
-            showlegend=False
-        ), row=2, col=2) # Subplot for polar
-
-    if overall_vector_present:
+        fig.add_trace(go.Scatterpolar(r=polar_r_indiv, theta=polar_theta_indiv, mode='markers', marker=dict(color=polar_colors_indiv, size=8, line=dict(color='black', width=0.5)), hovertext=polar_hover_indiv, hoverinfo="text", name="Fibras Individuales (Polar)", showlegend=False), row=2, col=2)
+    if overall_vector_present: # Check again
         r_overall, theta_overall_deg = vector_to_polar_coords(overall_direction)
         hover_overall_polar = f"Dir. General Promedio<br>r: {r_overall:.2f}, θ: {theta_overall_deg:.1f}°"
-        fig.add_trace(go.Scatterpolar(
-            r=[r_overall],
-            theta=[theta_overall_deg],
-            mode='markers',
-            marker=dict(color='black', size=12, symbol='star', line=dict(color='white', width=1)),
-            hovertext=hover_overall_polar,
-            hoverinfo="text",
-            name="Dir. General (Polar)",
-            showlegend=False
-        ), row=2, col=2) # Subplot for polar
-
+        fig.add_trace(go.Scatterpolar(r=[r_overall], theta=[theta_overall_deg], mode='markers', marker=dict(color='black', size=12, symbol='star', line=dict(color='white', width=1)), hovertext=hover_overall_polar, hoverinfo="text", name="Dir. General (Polar)", showlegend=False), row=2, col=2)
 
     # --- Create Visibility Lists for Dropdown (Targeting ONLY Subplot 1 Traces) ---
+    # (No changes in this section)
     num_subplot1_traces = subplot1_current_trace_idx
     vis_template_s1 = [False] * num_subplot1_traces
     for idx in subplot1_trace_indices['fiber']: vis_template_s1[idx] = True
     vis_base_s1 = list(vis_template_s1)
     vis_overall_only_s1 = list(vis_template_s1);
-    if overall_vector_present: vis_overall_only_s1[subplot1_trace_indices['overall_vector']] = True
+    if overall_vector_present and subplot1_trace_indices['overall_vector'] != -1 : vis_overall_only_s1[subplot1_trace_indices['overall_vector']] = True # Check index valid
     vis_individual_only_s1 = list(vis_template_s1);
     for idx in subplot1_trace_indices['individual_vector']: vis_individual_only_s1[idx] = True
     vis_all_vectors_s1 = list(vis_template_s1);
-    if overall_vector_present: vis_all_vectors_s1[subplot1_trace_indices['overall_vector']] = True
+    if overall_vector_present and subplot1_trace_indices['overall_vector'] != -1 : vis_all_vectors_s1[subplot1_trace_indices['overall_vector']] = True # Check index valid
     for idx in subplot1_trace_indices['individual_vector']: vis_all_vectors_s1[idx] = True
 
     # --- Create Dropdown Menu Buttons (Using update method) ---
+    # (No changes in this section)
     update_buttons = [
         dict(label="Ocultar Vectores (en Subplot Izdo.)", method="update", args=[{"visible": vis_base_s1}, {"annotations[0].text": ""}],),
-        dict(label="Mostrar Dir. General (en Subplot Izdo.)", method="update", args=[{"visible": vis_overall_only_s1}, {"annotations[0].text": overall_vector_text}],),
+        dict(label="Mostrar Dir. General (en Subplot Izdo.)", method="update", args=[{"visible": vis_overall_only_s1}, {"annotations[0].text": overall_vector_text if overall_vector_present else "No determinada"}],),
         dict(label="Mostrar Vectores Indiv. (en Subplot Izdo.)", method="update", args=[{"visible": vis_individual_only_s1}, {"annotations[0].text": ""}],),
-        dict(label="Mostrar Todos los Vectores (en Subplot Izdo.)", method="update", args=[{"visible": vis_all_vectors_s1}, {"annotations[0].text": overall_vector_text}],)
+        dict(label="Mostrar Todos los Vectores (en Subplot Izdo.)", method="update", args=[{"visible": vis_all_vectors_s1}, {"annotations[0].text": overall_vector_text if overall_vector_present else "No determinada"}],)
     ]
 
     # --- Configure Layout ---
+    # (No changes in this section)
     fig.update_layout(
         title_text=f"Visualización de {processed_fibers_count} Fibras Nerviosas Procesadas",
-        scene1=dict(domain=dict(x=[0.0, 0.5], y=[0.0, 1.0]), # Left, full height
-                     xaxis_title='X Espacial', yaxis_title='Y Espacial', zaxis_title='Z Espacial',
-                     aspectmode='data', camera=dict(up=dict(x=0, y=1, z=0))),
-        scene2=dict(domain=dict(x=[0.55, 1.0], y=[0.5, 1.0]), # Top-Right
-                     xaxis_title='X Dir', yaxis_title='Y Dir', zaxis_title='Z Dir',
-                     aspectmode='cube',
+        scene1=dict(domain=dict(x=[0.0, 0.5], y=[0.0, 1.0]), xaxis_title='X Espacial', yaxis_title='Y Espacial', zaxis_title='Z Espacial', aspectmode='data', camera=dict(up=dict(x=0, y=1, z=0))),
+        scene2=dict(domain=dict(x=[0.55, 1.0], y=[0.5, 1.0]), xaxis_title='X Dir', yaxis_title='Y Dir', zaxis_title='Z Dir', aspectmode='cube',
                      xaxis=dict(range=[-1.2*sphere_radius, 1.2*sphere_radius], autorange=False, zeroline=True, showticklabels=True, title='X'),
                      yaxis=dict(range=[-1.2*sphere_radius, 1.2*sphere_radius], autorange=False, zeroline=True, showticklabels=True, title='Y'),
                      zaxis=dict(range=[-1.2*sphere_radius, 1.2*sphere_radius], autorange=False, zeroline=True, showticklabels=True, title='Z')),
-        polar1=dict(domain=dict(x=[0.55, 1.0], y=[0.0, 0.45]), # Bottom-Right
-                     radialaxis=dict(visible=True, range=[0, 1], tickvals=[0, 0.5, 1], ticktext=['Vertical', '45°', 'Horizontal']),
-                     angularaxis=dict(visible=True, direction="clockwise", period=360, rotation=90)), # rotation=90 to put 0 at top
-
-        margin=dict(l=10, r=10, b=10, t=100),
-        showlegend=False,
-
-        updatemenus=[
-            dict(
-                buttons=update_buttons, direction="down", pad={"r": 10, "t": 10},
-                showactive=True, active=0, x=0.25, xanchor="center", y=1.12, yanchor="bottom" # Centered on left plot
-            )
-        ],
-        annotations=[
-            dict(
-                text="", name="info_annotation", align='left', showarrow=False, xref='paper', yref='paper',
-                x=0.25, y=0.98, xanchor='center', yanchor='top', # Centered on left plot, below dropdown
-                bordercolor='black', borderwidth=1, borderpad=4,
-                bgcolor='rgba(255, 255, 255, 0.8)', font=dict(size=14)
-            )
-        ]
+        polar1=dict(domain=dict(x=[0.55, 1.0], y=[0.0, 0.45]), radialaxis=dict(visible=True, range=[0, 1], tickvals=[0, 0.5, 1], ticktext=['Vertical', '45°', 'Horizontal']), angularaxis=dict(visible=True, direction="clockwise", period=360, rotation=90)),
+        margin=dict(l=10, r=10, b=10, t=100), showlegend=False,
+        updatemenus=[dict(buttons=update_buttons, direction="down", pad={"r": 10, "t": 10}, showactive=True, active=0, x=0.25, xanchor="center", y=1.12, yanchor="bottom")],
+        annotations=[dict(text="", name="info_annotation", align='left', showarrow=False, xref='paper', yref='paper', x=0.25, y=0.98, xanchor='center', yanchor='top', bordercolor='black', borderwidth=1, borderpad=4, bgcolor='rgba(255, 255, 255, 0.8)', font=dict(size=14))]
     )
     fig.show()
