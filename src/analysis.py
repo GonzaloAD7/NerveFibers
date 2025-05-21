@@ -50,7 +50,8 @@ def calculate_vector_angles(direction_vector):
     try:
         norm = np.linalg.norm(direction_vector)
         if norm < 1e-9: return {'x': 90.0, 'y': 90.0, 'z': 90.0}
-        unit_vector = direction_vector / norm
+        unit_vector = direction_vector / norm # Should already be unit vector
+        # Ensure components are within arccos domain
         clamped_vector = np.clip(unit_vector, -1.0, 1.0)
         angles_rad = np.arccos(clamped_vector)
         angles_deg = np.degrees(angles_rad)
@@ -62,7 +63,7 @@ def calculate_vector_angles(direction_vector):
 def calculate_robust_overall_direction(individual_vectors_list):
     """
     Calculates a robust overall average direction from a list of individual 3D vectors
-    using the structure tensor method (average of outer products).
+    using the structure tensor method and ensures consistent sign.
 
     Args:
         individual_vectors_list (list): A list of numpy arrays, where each array is a
@@ -75,62 +76,42 @@ def calculate_robust_overall_direction(individual_vectors_list):
         print("Warning: No individual vectors provided to calculate overall direction.")
         return None
 
-    # Filter out any None vectors and ensure they are numpy arrays
     valid_vectors = [np.array(v) for v in individual_vectors_list if v is not None and hasattr(v, 'shape') and v.shape == (3,)]
-
     if not valid_vectors:
         print("Warning: No valid individual vectors found after filtering.")
         return None
 
-    # Calculate outer product for each vector and sum them up
-    # T_i = v_i * v_i^T. Sum(T_i)
     sum_of_outer_products = np.zeros((3, 3))
     for v in valid_vectors:
-        # Ensure v is a column vector for outer product: v[:, np.newaxis]
-        # Or use np.outer(v, v)
         sum_of_outer_products += np.outer(v, v)
 
-    # Average the structure tensors
-    if len(valid_vectors) > 0:
-        structure_tensor_avg = sum_of_outer_products / len(valid_vectors)
-    else: # Should not happen if valid_vectors check passed, but as a safeguard
-        print("Warning: No valid vectors to average for structure tensor.")
+    if len(valid_vectors) == 0: # Should be caught by 'if not valid_vectors'
         return None
+    structure_tensor_avg = sum_of_outer_products / len(valid_vectors)
 
-    # Eigenvalue decomposition
     try:
         eigenvalues, eigenvectors = np.linalg.eig(structure_tensor_avg)
     except np.linalg.LinAlgError as e:
         print(f"Error during eigenvalue decomposition: {e}")
         return None
 
-    # The principal direction is the eigenvector corresponding to the largest eigenvalue
-    # Eigenvectors are columns in the 'eigenvectors' matrix returned by np.linalg.eig
     principal_direction_vector = eigenvectors[:, np.argmax(eigenvalues)]
 
-    # Normalize (should already be, but good practice)
+    # --- Ensure consistent sign for the principal direction vector ---
+    # Calculate the simple average of the (already unit) valid vectors to get a sense of general direction
+    # This simple average might suffer from cancellation if vectors are not pre-aligned,
+    # but it's good enough as a reference for flipping the eigenvector.
+    if valid_vectors:
+        simple_mean_of_valid_vectors = np.mean(valid_vectors, axis=0)
+        # If the principal direction from eigendecomposition is roughly opposite
+        # to the simple mean, flip it.
+        if np.dot(principal_direction_vector, simple_mean_of_valid_vectors) < 0:
+            principal_direction_vector = -principal_direction_vector
+
     norm = np.linalg.norm(principal_direction_vector)
     if norm < 1e-9:
-        print("Warning: Principal direction vector norm is close to zero after eigendecomposition.")
-        return None # Or handle as a special case (e.g., isotropic distribution)
+        print("Warning: Principal direction vector norm is close to zero after eigendecomposition and sign check.")
+        return None
 
     return principal_direction_vector / norm
 
-# The align_vectors function is no longer needed for calculating the overall average direction
-# but might be useful for other purposes if you want to align vectors to a specific reference.
-# If it's not used elsewhere, it can be removed. For now, I'll keep it commented out.
-# def align_vectors(vectors):
-#     """
-#     Aligns a list of vectors to point roughly in the same direction
-#     based on the direction of the first vector.
-#     """
-#     valid_vectors = [np.array(v) for v in vectors if v is not None and hasattr(v, '__len__') and len(v) > 0]
-#     if not valid_vectors: return []
-#     reference_vector = valid_vectors[0]
-#     aligned_vectors = [reference_vector]
-#     for v in valid_vectors[1:]:
-#         if np.dot(v, reference_vector) < 0:
-#             aligned_vectors.append(-v)
-#         else:
-#             aligned_vectors.append(v)
-#     return aligned_vectors
