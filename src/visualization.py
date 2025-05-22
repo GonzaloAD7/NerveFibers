@@ -49,33 +49,20 @@ def vector_to_polar_coords(vector_input):
     if norm_xyz < 1e-9: # Zero vector
         return 0, 0 # r=0, theta_polar=0
 
-    # Inclination theta (angle with Z-axis, 0 to pi/2 for northern hemisphere)
-    # Since we ensured z >= 0, arccos(z/norm_xyz) will be between 0 and pi/2.
     inclination_theta_rad = np.arccos(np.clip(z / norm_xyz, -1.0, 1.0)) # Clip for safety
-
-    # Radius for polar plot: r = sin(inclination_theta)
     r_polar = np.sin(inclination_theta_rad)
-
-    # Azimuth phi (angle in XY plane, -pi to pi)
     norm_xy = np.linalg.norm([x, y])
-    if norm_xy < 1e-9: # Vector lies on Z axis (and Z >=0, so it's Z+)
-        azimuth_phi_rad = 0.0
-    else:
-        azimuth_phi_rad = np.arctan2(y, x)
-
-    azimuth_phi_deg = np.degrees(azimuth_phi_rad) # Convert to degrees
-
-    # Adjust to 0-360 range
-    if azimuth_phi_deg < 0:
-        azimuth_phi_deg += 360
-
+    if norm_xy < 1e-9: azimuth_phi_rad = 0.0
+    else: azimuth_phi_rad = np.arctan2(y, x)
+    azimuth_phi_deg = np.degrees(azimuth_phi_rad)
+    if azimuth_phi_deg < 0: azimuth_phi_deg += 360
     return r_polar, azimuth_phi_deg
 
 
 def plot_multiple_fibers(fiber_data_list):
     """
     Creates an interactive figure with three subplots.
-    Polar plot now exclusively represents northern hemisphere directions.
+    Sphere plot now shows two opposite arrows for the overall average direction.
     """
     if not fiber_data_list:
         print("No fiber data to plot.")
@@ -112,7 +99,7 @@ def plot_multiple_fibers(fiber_data_list):
                 elif len(segment_array) == 1: fig.add_trace(go.Scatter3d(**trace_data, mode='markers', marker=dict(size=3, color=fiber_color)), row=1, col=1)
                 subplot1_trace_indices['fiber'].append(subplot1_current_trace_idx); subplot1_current_trace_idx += 1
         all_individual_vectors_props.append({'vector': properties['direction_vector'], 'mean_point': properties['mean_point'], 'all_points': properties['all_points'], 'color': adjust_color_brightness(fiber_color, 0.7), 'base_color': fiber_color, 'filename': filename})
-        all_points_combined.extend(properties['all_points']) # all_points_combined is a list of arrays' rows
+        all_points_combined.extend(properties['all_points'])
 
     # --- Pass 2: Add Individual Vector Traces to Subplot 1 (scene1, Initially Invisible) ---
     for i, vec_props in enumerate(all_individual_vectors_props):
@@ -129,63 +116,56 @@ def plot_multiple_fibers(fiber_data_list):
         individual_vectors_for_overall_calc = [vp['vector'] for vp in all_individual_vectors_props if vp.get('vector') is not None]
         if individual_vectors_for_overall_calc: overall_direction = calculate_robust_overall_direction(individual_vectors_for_overall_calc)
         else: overall_direction = None
-
         if overall_direction is not None and np.linalg.norm(overall_direction) > 1e-6:
             angles = calculate_vector_angles(overall_direction)
             if angles: overall_vector_text = (f"<b>Dirección General Promedio</b><br>" f"Vector: [{overall_direction[0]:.3f}, {overall_direction[1]:.3f}, {overall_direction[2]:.3f}]<br>" f"Ángulos (°): X={angles['x']:.1f}, Y={angles['y']:.1f}, Z={angles['z']:.1f}")
             else: overall_vector_text = (f"<b>Dirección General Promedio</b><br>" f"Vector: [{overall_direction[0]:.3f}, {overall_direction[1]:.3f}, {overall_direction[2]:.3f}]<br>" f"Ángulos (°): Error")
-
-            # --- MODIFIED SECTION FOR overall_scale CALCULATION ---
-            overall_mean_point = np.array([0.0, 0.0, 0.0]) # Default
-            overall_scale = 20.0 # Default
-            combined_range = np.array([]) # Default empty array
-            valid_combined_range = np.array([]) # Default empty array
-
-            if all_points_combined: # This should be true if processed_fibers_count > 0
+            overall_mean_point = np.array([0.0,0.0,0.0]); overall_scale = 20.0; combined_range = np.array([]); valid_combined_range = np.array([])
+            if all_points_combined:
                 try:
-                    # Convert list of point lists/arrays into a single 2D NumPy array
-                    # all_points_combined was extended with rows, so it's a list of lists (points)
-                    stacked_points = np.array(all_points_combined) # Convert list of points to 2D array
-
+                    stacked_points = np.array(all_points_combined)
                     if stacked_points.ndim == 2 and stacked_points.shape[0] > 0:
-                        overall_mean_point = np.mean(stacked_points, axis=0) # Calculate mean from stacked points
-                        if stacked_points.shape[0] == 1: # Only one point overall
-                            combined_range = np.zeros(stacked_points.shape[1], dtype=float)
-                        else:
-                            combined_range = np.ptp(stacked_points, axis=0)
-                        
-                        # Now combined_range is defined.
+                        overall_mean_point = np.mean(stacked_points, axis=0)
+                        if stacked_points.shape[0] == 1: combined_range = np.zeros(stacked_points.shape[1], dtype=float)
+                        else: combined_range = np.ptp(stacked_points, axis=0)
                         valid_combined_range = combined_range[combined_range > 1e-6]
-                        # valid_combined_range is now defined, possibly as an empty array.
-                        
-                        if valid_combined_range.size > 0:
-                            overall_scale = np.linalg.norm(valid_combined_range) * 0.5
-                        # else: overall_scale remains its default value (20.0)
-                    else:
-                        print("Warning: Stacked points for overall scale calculation is not a valid 2D array. Using default scale and mean.")
-                except Exception as e: # Catch any error during stacking or ptp
-                    print(f"Error processing points for overall scale: {e}. Using default scale and mean.")
-            else:
-                print("Warning: all_points_combined is empty when calculating overall_scale (should not happen if fibers were processed). Using default scale and mean.")
-            # --- END OF MODIFIED SECTION ---
-
+                        if valid_combined_range.size > 0: overall_scale = np.linalg.norm(valid_combined_range) * 0.5
+                    else: print("Warning: Stacked points for overall scale calculation is not a valid 2D array. Using default scale and mean.")
+                except Exception as e: print(f"Error processing points for overall scale: {e}. Using default scale and mean.")
+            else: print("Warning: all_points_combined is empty. Using default scale and mean.")
             p1_overall = overall_mean_point - overall_direction * overall_scale; p2_overall = overall_mean_point + overall_direction * overall_scale
             fig.add_trace(go.Scatter3d(x=[p1_overall[0], p2_overall[0]], y=[p1_overall[1], p2_overall[1]], z=[p1_overall[2], p2_overall[2]], mode='lines', line=dict(color='black', width=8), name='Dirección General Promedio', visible=False, showlegend=False, hoverinfo='name'), row=1, col=1)
             subplot1_trace_indices['overall_vector'] = subplot1_current_trace_idx; subplot1_current_trace_idx += 1; overall_vector_present = True
         else: print("Skipping overall direction vector."); overall_direction = None; overall_vector_present = False
 
-    # --- Pass 4: Add Sphere and Arrow to Subplot 2 (scene2) ---
-    # (No changes in this section)
+    # --- Pass 4: Add Sphere and Average Direction Arrows to Subplot 2 (scene2) ---
     sphere_radius = 1.0
     sphere_x, sphere_y, sphere_z = create_sphere_surface(sphere_radius, resolution=30)
     fig.add_trace(go.Surface(x=sphere_x, y=sphere_y, z=sphere_z, opacity=0.4, colorscale=[[0, 'rgb(200,200,255)'], [1, 'rgb(200,200,255)']], showscale=False, name="Esfera Ref.", hoverinfo='skip', showlegend=False), row=1, col=2)
+
     if overall_vector_present:
-        overall_dir_sphere = np.array(overall_direction);
-        if overall_dir_sphere[2] < 0: overall_dir_sphere = -overall_dir_sphere
+        # Primary arrow (points to Z>=0 for consistency if possible, or original if already Z>=0)
+        # The overall_direction from robust calculation already has a consistent sign based on simple mean
+        arrow_dir1 = np.array(overall_direction)
+        # If you want to force one arrow to always be in Z+ for the sphere plot:
+        # if arrow_dir1[2] < 0:
+        #     arrow_dir1 = -arrow_dir1
+        
+        arrow_dir2 = -arrow_dir1 # Opposite direction
+
         arrow_color = 'black'; arrow_shaft_width = 5; arrow_head_size_ref = 0.20
-        arrow_end_point = overall_dir_sphere * sphere_radius
-        fig.add_trace(go.Scatter3d(x=[0, arrow_end_point[0]], y=[0, arrow_end_point[1]], z=[0, arrow_end_point[2]], mode='lines', line=dict(color=arrow_color, width=arrow_shaft_width), hoverinfo='skip', showlegend=False), row=1, col=2)
-        fig.add_trace(go.Cone(x=[arrow_end_point[0]], y=[arrow_end_point[1]], z=[arrow_end_point[2]], u=[overall_dir_sphere[0]], v=[overall_dir_sphere[1]], w=[overall_dir_sphere[2]], colorscale=[[0, arrow_color], [1, arrow_color]], sizeref=arrow_head_size_ref, anchor="tip", showscale=False, name="Dir. Gen. Flecha", hoverinfo="name", showlegend=False), row=1, col=2)
+        hover_text_arrow = overall_vector_text.replace('<br>', '\n') # Same text for both arrows
+
+        # Arrow 1
+        arrow1_end_point = arrow_dir1 * sphere_radius
+        fig.add_trace(go.Scatter3d(x=[0, arrow1_end_point[0]], y=[0, arrow1_end_point[1]], z=[0, arrow1_end_point[2]], mode='lines', line=dict(color=arrow_color, width=arrow_shaft_width), hoverinfo='skip', showlegend=False), row=1, col=2)
+        fig.add_trace(go.Cone(x=[arrow1_end_point[0]], y=[arrow1_end_point[1]], z=[arrow1_end_point[2]], u=[arrow_dir1[0]], v=[arrow_dir1[1]], w=[arrow_dir1[2]], colorscale=[[0, arrow_color], [1, arrow_color]], sizeref=arrow_head_size_ref, anchor="tip", showscale=False, name="Dir. Gen. Flecha 1", hovertext=hover_text_arrow, hoverinfo="text", showlegend=False), row=1, col=2)
+
+        # Arrow 2 (Opposite)
+        arrow2_end_point = arrow_dir2 * sphere_radius
+        fig.add_trace(go.Scatter3d(x=[0, arrow2_end_point[0]], y=[0, arrow2_end_point[1]], z=[0, arrow2_end_point[2]], mode='lines', line=dict(color=arrow_color, width=arrow_shaft_width), hoverinfo='skip', showlegend=False), row=1, col=2)
+        fig.add_trace(go.Cone(x=[arrow2_end_point[0]], y=[arrow2_end_point[1]], z=[arrow2_end_point[2]], u=[arrow_dir2[0]], v=[arrow_dir2[1]], w=[arrow_dir2[2]], colorscale=[[0, arrow_color], [1, arrow_color]], sizeref=arrow_head_size_ref, anchor="tip", showscale=False, name="Dir. Gen. Flecha 2", hovertext=hover_text_arrow, hoverinfo="text", showlegend=False), row=1, col=2)
+
 
     # --- Pass 5: Add Polar Plot to Subplot 3 (polar1) ---
     # (No changes in this section)
