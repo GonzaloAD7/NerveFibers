@@ -74,7 +74,7 @@ def select_and_process_files(root_window):
         try:
             plot_multiple_fibers(fiber_data_list)
             print("Plot shown in browser. Closing GUI window.")
-            root_window.destroy()
+            # root_window.destroy()
         except Exception as plot_err:
              print(f"An error occurred during plotting: {plot_err}")
              messagebox.showerror("Error de Visualización", f"Ocurrió un error al generar el gráfico:\n{plot_err}")
