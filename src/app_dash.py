@@ -28,6 +28,7 @@ SIDEBAR_BACKGROUND_COLOR = '#1E1E1E'
 TEXT_COLOR_LIGHT = '#FFFFFF' 
 TEXT_COLOR_MUTED = '#adb5bd'
 LOADING_SPINNER_COLOR = '#007BFF' 
+TITLE_BORDER_COLOR = '#444' # A bit lighter than sidebar for subtle contrast
 
 sidebar_style = {
     "position": "fixed",
@@ -62,12 +63,21 @@ fiber_legend_list_style = {
     'maxHeight': 'calc(100vh - 32rem)' 
 }
 
-# Style for the dcc.Loading component to help with centering
 loading_component_style = {
     'flexGrow': 1, 
     'display': 'flex',
     'flexDirection': 'column',
     'position': 'relative' 
+}
+
+# Style for the main title in the sidebar
+main_title_style = {
+    'color': TEXT_COLOR_LIGHT,
+    'textAlign': 'center',
+    'marginBottom': '1.5rem', # Space below title
+    'paddingBottom': '1rem', # Space between text and border
+    'borderBottom': f'1px solid {TITLE_BORDER_COLOR}', # Subtle border line
+    'fontSize': '1.75rem' # Slightly adjust size if display-6 is too big/small
 }
 
 
@@ -78,7 +88,9 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
     html.Div( # Sidebar
         [
             html.Div([ # Top section of sidebar
-                html.H2("Nerve Fibers Direction Analyzer", className="display-6", style={'color': TEXT_COLOR_LIGHT, 'textAlign':'center', 'marginBottom':'2rem'}),
+                html.H2("Nerve Fibers Direction Analyzer", 
+                        className="display-6", # Keeps Bootstrap responsive sizing
+                        style=main_title_style), # Apply new styles
                 
                 dbc.DropdownMenu(
                     label="Export Results", 
@@ -132,8 +144,8 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
                         ]),
                         html.Div(id='secondary-plots-wrapper', children=[
                             dbc.Row([
-                                dbc.Col(dcc.Graph(id='sphere-plot', style={'height': '38vh'}), md=6), # Increased height
-                                dbc.Col(dcc.Graph(id='polar-plot', style={'height': '38vh'}), md=6), # Increased height
+                                dbc.Col(dcc.Graph(id='sphere-plot', style={'height': '38vh'}), md=6), 
+                                dbc.Col(dcc.Graph(id='polar-plot', style={'height': '38vh'}), md=6), 
                             ], className="mt-3")
                         ])
                     ]),
