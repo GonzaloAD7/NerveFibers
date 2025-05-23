@@ -1,6 +1,6 @@
 import re
 import os
-import tkinter.messagebox as messagebox # Only for potential critical errors, GUI handles most
+# import tkinter.messagebox as messagebox # Commented out for Dash
 import numpy as np
 
 def parse_one_indexed_line_set_content(ils_content_str, file_path_for_warning=""):
@@ -106,21 +106,24 @@ def parse_wrl(file_path):
             try:
                 with open(file_path, 'r', encoding=enc) as f:
                     content = f.read()
-                break
+                break # Successfully read
             except UnicodeDecodeError:
+                if enc == encodings_to_try[-1]: # If it's the last attempt
+                    print(f"Error: Could not decode file {os.path.basename(file_path)} with any attempted encoding.")
+                    # messagebox.showerror("Error de Codificación", f"No se pudo decodificar el archivo:\n{os.path.basename(file_path)}\n\nAsegúrate de que sea un archivo VRML válido.")
+                    print(f"Error de Codificación: No se pudo decodificar el archivo: {os.path.basename(file_path)}. Asegúrate de que sea un archivo VRML válido.")
+                    return None
                 continue
-            except Exception as e_inner:
+            except Exception as e_inner: # Catch other file reading errors
                 print(f"Error reading file {os.path.basename(file_path)} with encoding {enc}: {e_inner}")
                 return None
 
-        if content is None:
-            print(f"Error: Could not decode file {os.path.basename(file_path)} with any attempted encoding.")
-            messagebox.showerror("Error de Codificación", f"No se pudo decodificar el archivo:\n{os.path.basename(file_path)}\n\nAsegúrate de que sea un archivo VRML válido.")
+
+        if content is None: # Should be caught above, but as a safeguard
+            print(f"Error: Content is None after attempting to read file {os.path.basename(file_path)}.")
             return None
 
         # Find all "IndexedLineSet {" blocks and attempt to parse their content
-        # This is a simplified approach that might struggle with deeply nested or complex VRML.
-        # It looks for "IndexedLineSet {" and then tries to find its matching "}".
         ils_start_tag = r'IndexedLineSet\s*{'
         pos = 0
         while pos < len(content):
@@ -128,7 +131,7 @@ def parse_wrl(file_path):
             if not match:
                 break
 
-            start_block_content = match.end() + pos # Start of content after "IndexedLineSet {"
+            start_block_content = match.end() + pos 
             open_braces = 1
             current_scan_pos = start_block_content
             
@@ -141,31 +144,32 @@ def parse_wrl(file_path):
                 elif char == '}':
                     open_braces -= 1
                 
-                if open_braces > 0: # Append if not the final closing brace
+                if open_braces > 0: 
                     block_content_str += char
                 current_scan_pos += 1
             
-            if open_braces == 0: # Successfully found a block
+            if open_braces == 0: 
                 segments_from_block = parse_one_indexed_line_set_content(block_content_str, file_path)
                 all_final_segments.extend(segments_from_block)
-                pos = current_scan_pos # Continue search after this block
+                pos = current_scan_pos 
             else:
                 print(f"Warning ({os.path.basename(file_path)}): Could not find matching brace for an IndexedLineSet block starting near position {start_block_content - len(match.group(0))}.")
-                pos = start_block_content # Skip this malformed block and try to find next
-                break # Safer to stop if brace matching fails badly
+                pos = start_block_content 
+                break 
 
     except FileNotFoundError:
         print(f"Error: File not found at {file_path}")
-        messagebox.showerror("Error de Archivo", f"No se encontró el archivo:\n{file_path}")
+        # messagebox.showerror("Error de Archivo", f"No se encontró el archivo:\n{file_path}")
+        print(f"Error de Archivo: No se encontró el archivo: {file_path}")
         return None
     except Exception as e:
         print(f"An unexpected error occurred during parsing {os.path.basename(file_path)}: {e}")
-        messagebox.showerror("Error Inesperado", f"Ocurrió un error inesperado al parsear el archivo:\n{os.path.basename(file_path)}\n\nError: {e}")
+        # messagebox.showerror("Error Inesperado", f"Ocurrió un error inesperado al parsear el archivo:\n{os.path.basename(file_path)}\n\nError: {e}")
+        print(f"Error Inesperado: Ocurrió un error inesperado al parsear el archivo: {os.path.basename(file_path)}. Error: {e}")
         return None
 
     if not all_final_segments:
         print(f"Warning: No line segments extracted from {os.path.basename(file_path)}")
-        # GUI will inform user if no valid data found after processing all files
-        return None
+        return None # Return None, Dash app will inform user
 
     return all_final_segments

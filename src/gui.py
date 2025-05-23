@@ -5,9 +5,9 @@ import os
 from PIL import Image, ImageTk # Importar Pillow
 
 # Import functions from other modules in the project
-from file_parser import parse_wrl
+from file_parser_dash import parse_wrl
 from analysis import calculate_3d_line_properties
-from visualization import plot_multiple_fibers
+from visualization_dash import plot_multiple_fibers
 
 MAX_FILES = 1000 # Configuration constant
 BACKGROUND_IMAGE_PATH = "data/input/img/gui_fondo.jpg" # Nombre de tu imagen
