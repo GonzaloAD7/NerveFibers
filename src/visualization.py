@@ -54,7 +54,7 @@ def vector_to_polar_coords(vector_input):
     if azimuth_phi_deg < 0: azimuth_phi_deg += 360
     return r_polar, azimuth_phi_deg
 
-def create_empty_figure(title="No data to display", height=300): # English
+def create_empty_figure(title="No data to display", height=300): 
     fig = go.Figure()
     fig.update_layout(
         title_text=title,
@@ -73,12 +73,6 @@ def create_empty_figure(title="No data to display", height=300): # English
     return fig
 
 def plot_fibers_for_layout(fiber_data_list):
-    """
-    Generates three separate Plotly figures for the new layout, overall direction text,
-    and legend data (filename, color).
-    Returns a dictionary: {'main_3d': fig_main, 'sphere': fig_sphere, 'polar': fig_polar, 
-                           'results_text': overall_vector_info_text, 'legend_data': legend_items_data}
-    """
     dark_paper_color = 'rgba(30,30,30,1)' 
     light_plot_color = 'rgba(255,255,255,1)' 
     light_polar_plot_color = 'rgba(240,240,240,1)'
@@ -86,12 +80,12 @@ def plot_fibers_for_layout(fiber_data_list):
     font_color_on_light_plot = 'black'
 
     results = {
-        'main_3d': create_empty_figure("Spatial Fiber Visualization", height=500), # English
-        'sphere': create_empty_figure("Overall Direction Sphere"), # English
-        'polar': create_empty_figure("Polar Direction Map"), # English
-        'results_text': "Average Direction Vector: Not calculated", # English
+        'main_3d': create_empty_figure("Spatial Fiber Visualization", height=500), 
+        'sphere': create_empty_figure("Overall Direction Sphere"), 
+        'polar': create_empty_figure("Polar Direction Map"), 
+        'results_text': "Average Direction Vector: Not calculated", 
         'legend_data': [],
-        'export_data': {"Individual Fibers": [], "Overall Summary": {}} # English Keys
+        'export_data': {"Individual Fibers": [], "Overall Summary": {}} 
     }
     results['main_3d'].update_layout(paper_bgcolor=dark_paper_color, title_font_color=font_color_on_dark_paper, scene_bgcolor=light_plot_color)
     results['sphere'].update_layout(paper_bgcolor=dark_paper_color, title_font_color=font_color_on_dark_paper, scene_bgcolor=light_plot_color)
@@ -117,7 +111,7 @@ def plot_fibers_for_layout(fiber_data_list):
     for i, fiber_data_item in enumerate(fiber_data_list):
         properties = fiber_data_item.get('properties')
         segments = fiber_data_item.get('segments')
-        filename = fiber_data_item.get('filename', f'Fiber {i+1}') # English
+        filename = fiber_data_item.get('filename', f'Fiber {i+1}') 
         if not properties or not segments or 'mean_point' not in properties or \
            'direction_vector' not in properties or 'all_points' not in properties:
             continue
@@ -145,15 +139,15 @@ def plot_fibers_for_layout(fiber_data_list):
         indiv_r_polar, indiv_theta_polar = vector_to_polar_coords(dir_vec_np) 
         
         export_individual_fibers_list.append({
-            "Original Filename": filename, # English
-            "Direction Vector X": dir_vec_np[0] if dir_vec_np is not None else None, # English
-            "Direction Vector Y": dir_vec_np[1] if dir_vec_np is not None else None, # English
-            "Direction Vector Z": dir_vec_np[2] if dir_vec_np is not None else None, # English
-            "Angle X (degrees)": indiv_angles['x'] if indiv_angles else None, # English
-            "Angle Y (degrees)": indiv_angles['y'] if indiv_angles else None, # English
-            "Angle Z (degrees)": indiv_angles['z'] if indiv_angles else None, # English
-            "Polar Coordinate r": indiv_r_polar, # English
-            "Polar Coordinate θ (degrees)": indiv_theta_polar # English
+            "Original Filename": filename, 
+            "Direction Vector X": dir_vec_np[0] if dir_vec_np is not None else None, 
+            "Direction Vector Y": dir_vec_np[1] if dir_vec_np is not None else None, 
+            "Direction Vector Z": dir_vec_np[2] if dir_vec_np is not None else None, 
+            "Angle X (degrees)": indiv_angles['x'] if indiv_angles else None, 
+            "Angle Y (degrees)": indiv_angles['y'] if indiv_angles else None, 
+            "Angle Z (degrees)": indiv_angles['z'] if indiv_angles else None, 
+            "Polar Coordinate r": indiv_r_polar, 
+            "Polar Coordinate θ (degrees)": indiv_theta_polar 
         })
 
         for seg_idx, segment in enumerate(segments):
@@ -187,9 +181,9 @@ def plot_fibers_for_layout(fiber_data_list):
         fig_main_current_trace_idx +=1
 
     overall_direction = None 
-    overall_vector_info_text = "Average Direction Vector: Not calculated" # English
+    overall_vector_info_text = "Average Direction Vector: Not calculated" 
     overall_vector_present_in_main = False
-    overall_vector_text_for_dropdown = "<b>Average Overall Direction</b><br>Not determined" # English
+    overall_vector_text_for_dropdown = "<b>Average Overall Direction</b><br>Not determined" 
     export_overall_summary_dict = {}
     
     all_points_combined_np = np.array([pt for props in all_individual_props_for_calc for pt_list in props['all_points'] for pt in pt_list])
@@ -206,20 +200,20 @@ def plot_fibers_for_layout(fiber_data_list):
             overall_vector_present_in_main = True
             angles = calculate_vector_angles(overall_direction) 
             vec_str = f"[{overall_direction[0]:.3f}, {overall_direction[1]:.3f}, {overall_direction[2]:.3f}]"
-            ang_str = f"X={angles['x']:.1f}°, Y={angles['y']:.1f}°, Z={angles['z']:.1f}°" if angles else "Angle calculation error" # English
-            overall_vector_info_text = f"Vector: {vec_str}\nAngles: {ang_str}" # English
-            overall_vector_text_for_dropdown = f"<b>Average Overall Direction</b><br>Vector: {vec_str}<br>Angles: {ang_str.replace('°', '&deg;')}" # English
+            ang_str = f"X={angles['x']:.1f}°, Y={angles['y']:.1f}°, Z={angles['z']:.1f}°" if angles else "Angle calculation error" 
+            overall_vector_info_text = f"Vector: {vec_str}\nAngles: {ang_str}" 
+            overall_vector_text_for_dropdown = f"<b>Average Overall Direction</b><br>Vector: {vec_str}<br>Angles: {ang_str.replace('°', '&deg;')}" 
 
             overall_r_polar, overall_theta_polar = vector_to_polar_coords(overall_direction) 
             export_overall_summary_dict = {
-                "Average Direction Vector X": overall_direction[0], # English
-                "Average Direction Vector Y": overall_direction[1], # English
-                "Average Direction Vector Z": overall_direction[2], # English
-                "Angle X (degrees)": angles['x'] if angles else None, # English
-                "Angle Y (degrees)": angles['y'] if angles else None, # English
-                "Angle Z (degrees)": angles['z'] if angles else None, # English
-                "Polar Coordinate r": overall_r_polar, # English
-                "Polar Coordinate θ (degrees)": overall_theta_polar # English
+                "Average Direction Vector X": overall_direction[0], 
+                "Average Direction Vector Y": overall_direction[1], 
+                "Average Direction Vector Z": overall_direction[2], 
+                "Angle X (degrees)": angles['x'] if angles else None, 
+                "Angle Y (degrees)": angles['y'] if angles else None, 
+                "Angle Z (degrees)": angles['z'] if angles else None, 
+                "Polar Coordinate r": overall_r_polar, 
+                "Polar Coordinate θ (degrees)": overall_theta_polar 
             }
 
             overall_mean_point = np.mean(all_points_combined_np, axis=0) if all_points_combined_np.size > 0 else np.array([0,0,0])
@@ -230,7 +224,7 @@ def plot_fibers_for_layout(fiber_data_list):
             fig_main.add_trace(go.Scatter3d(
                 x=[p1_overall[0], p2_overall[0]], y=[p1_overall[1], p2_overall[1]], z=[p1_overall[2], p2_overall[2]],
                 mode='lines', line=dict(color='black', width=8), 
-                name='Average Overall Direction', visible=False, showlegend=False, hoverinfo='name' # English
+                name='Average Overall Direction', visible=False, showlegend=False, hoverinfo='name' 
             ))
             fig_main_trace_indices['overall_vector'] = fig_main_current_trace_idx
             fig_main_current_trace_idx += 1
@@ -258,7 +252,7 @@ def plot_fibers_for_layout(fiber_data_list):
         vis_all_vectors_s1[fig_main_trace_indices['overall_vector']] = True
     for idx in fig_main_trace_indices['individual_vector']:
         if idx < num_fig_main_traces: vis_all_vectors_s1[idx] = True
-    main_fig_update_buttons = [ # English
+    main_fig_update_buttons = [ 
         dict(label="Fibers Only", method="update", args=[{"visible": vis_base_s1}, {"annotations[0].text": ""}]),
         dict(label="Fibers + Avg. Direction", method="update", args=[{"visible": vis_overall_only_s1}, {"annotations[0].text": overall_vector_text_for_dropdown if overall_vector_present_in_main else "Not determined"}]),
         dict(label="Fibers + Indiv. Vectors", method="update", args=[{"visible": vis_individual_only_s1}, {"annotations[0].text": ""}]),
@@ -270,7 +264,7 @@ def plot_fibers_for_layout(fiber_data_list):
     fig_sphere.add_trace(go.Surface(
         x=sphere_x, y=sphere_y, z=sphere_z, opacity=0.3,
         colorscale=[[0, 'rgb(200,200,255)'], [1, 'rgb(200,200,255)']],
-        showscale=False, name="Reference Sphere", hoverinfo='skip' # English
+        showscale=False, name="Reference Sphere", hoverinfo='skip' 
     ))
     if overall_vector_present_in_main and overall_direction is not None: 
         arrow_dir1 = np.array(overall_direction)
@@ -279,7 +273,7 @@ def plot_fibers_for_layout(fiber_data_list):
         for adir, name_suffix in [(arrow_dir1, " (N)"), (arrow_dir2, " (S)")]:
             ep = adir * sphere_radius
             fig_sphere.add_trace(go.Scatter3d(x=[0, ep[0]], y=[0, ep[1]], z=[0, ep[2]], mode='lines', line=dict(color=arrow_color, width=arrow_shaft_width), showlegend=False, hoverinfo='skip'))
-            fig_sphere.add_trace(go.Cone(x=[ep[0]], y=[ep[1]], z=[ep[2]], u=[adir[0]], v=[adir[1]], w=[adir[2]], colorscale=[[0, arrow_color], [1, arrow_color]], sizeref=arrow_head_size_ref, anchor="tip", showscale=False, name=f"Avg. Dir.{name_suffix}", hoverinfo="name")) # English
+            fig_sphere.add_trace(go.Cone(x=[ep[0]], y=[ep[1]], z=[ep[2]], u=[adir[0]], v=[adir[1]], w=[adir[2]], colorscale=[[0, arrow_color], [1, arrow_color]], sizeref=arrow_head_size_ref, anchor="tip", showscale=False, name=f"Avg. Dir.{name_suffix}", hoverinfo="name")) 
 
     polar_r_indiv_data, polar_theta_indiv_data, polar_colors_indiv_data, polar_hover_indiv_data = [], [], [], [] 
     for vec_props in all_individual_props_for_calc: 
@@ -289,11 +283,11 @@ def plot_fibers_for_layout(fiber_data_list):
             polar_colors_indiv_data.append(vec_props['base_color'])
             polar_hover_indiv_data.append(f"{vec_props['filename']}<br>r: {r_pol:.2f}, θ: {theta_deg_pol:.1f}°")
     if polar_r_indiv_data:
-        fig_polar.add_trace(go.Scatterpolar(r=polar_r_indiv_data, theta=polar_theta_indiv_data, mode='markers', marker=dict(color=polar_colors_indiv_data, size=8, line=dict(color='black', width=0.5)), hovertext=polar_hover_indiv_data, hoverinfo="text", name="Individual Fibers")) # English
+        fig_polar.add_trace(go.Scatterpolar(r=polar_r_indiv_data, theta=polar_theta_indiv_data, mode='markers', marker=dict(color=polar_colors_indiv_data, size=8, line=dict(color='black', width=0.5)), hovertext=polar_hover_indiv_data, hoverinfo="text", name="Individual Fibers")) 
     if overall_vector_present_in_main and overall_direction is not None: 
         r_overall, theta_overall_deg = vector_to_polar_coords(overall_direction) 
         if r_overall is not None:
-            fig_polar.add_trace(go.Scatterpolar(r=[r_overall], theta=[theta_overall_deg], mode='markers', marker=dict(color='black', size=12, symbol='star', line=dict(color='darkgrey', width=1)), name="Average Overall Direction")) # English
+            fig_polar.add_trace(go.Scatterpolar(r=[r_overall], theta=[theta_overall_deg], mode='markers', marker=dict(color='black', size=12, symbol='star', line=dict(color='darkgrey', width=1)), name="Average Overall Direction")) 
 
     common_layout_args_fig_main = dict(
         paper_bgcolor=dark_paper_color,
@@ -307,7 +301,7 @@ def plot_fibers_for_layout(fiber_data_list):
         title_font_color=font_color_on_dark_paper,
     )
     fig_main.update_layout(
-        title="Spatial Fiber Visualization", # English
+        title="Spatial Fiber Visualization", 
         scene=dict(
             xaxis_title='X', yaxis_title='Y', zaxis_title='Z', 
             aspectmode='data', bgcolor=light_plot_color, 
@@ -333,7 +327,7 @@ def plot_fibers_for_layout(fiber_data_list):
         **common_layout_args_fig_main
     )
     fig_sphere.update_layout(
-        title="Overall Direction Sphere", # English
+        title="Overall Direction Sphere", 
         scene=dict(
             xaxis_title='X Dir', yaxis_title='Y Dir', zaxis_title='Z Dir', 
             aspectmode='cube', bgcolor=light_plot_color, 
@@ -341,18 +335,20 @@ def plot_fibers_for_layout(fiber_data_list):
             yaxis=dict(range=[-1.2, 1.2], title_font_color=font_color_on_light_plot, tickfont_color=font_color_on_light_plot, gridcolor='lightgrey', zerolinecolor='grey'), 
             zaxis=dict(range=[-1.2, 1.2], title_font_color=font_color_on_light_plot, tickfont_color=font_color_on_light_plot, gridcolor='lightgrey', zerolinecolor='grey')
         ),
-        margin=dict(l=10, r=10, b=10, t=40), showlegend=True, 
+        margin=dict(l=25, r=25, b=25, t=50, pad=4), # Increased margins
+        showlegend=True, 
         legend=dict(bgcolor='rgba(50,50,50,0.8)', bordercolor=font_color_on_dark_paper, font_color=font_color_on_dark_paper, y=0.05, x=0.95, xanchor='right', yanchor='bottom'), 
         **common_layout_args_others
     )
     fig_polar.update_layout(
-        title="Polar Direction Map", # English
+        title="Polar Direction Map", 
         polar=dict(
             bgcolor=light_polar_plot_color, 
-            radialaxis=dict(visible=True, range=[0, 1], tickvals=[0, 0.5, 1], ticktext=['Vertical (Z+)', '45° Inclination', 'Horizontal'], linecolor=font_color_on_light_plot, gridcolor='darkgrey', tickfont_color=font_color_on_light_plot, tickangle=0 ), # English
+            radialaxis=dict(visible=True, range=[0, 1], tickvals=[0, 0.5, 1], ticktext=['Vertical (Z+)', '45° Inclination', 'Horizontal'], linecolor=font_color_on_light_plot, gridcolor='darkgrey', tickfont_color=font_color_on_light_plot, tickangle=0 ), 
             angularaxis=dict(visible=True, direction="clockwise", period=360, rotation=90, tickmode="array", tickvals=[0,45,90,135,180,225,270,315], ticktext=["0°(Y+)","45°","90°(X+)","135°","180°(Y-)","225°","270°(X-)","315°"], linecolor=font_color_on_light_plot, gridcolor='darkgrey', tickfont_color=font_color_on_dark_paper )
         ),
-        margin=dict(l=10, r=10, b=10, t=40), showlegend=True, 
+        margin=dict(l=40, r=40, b=40, t=60, pad=4), # Increased margins significantly for polar
+        showlegend=True, 
         legend=dict(bgcolor='rgba(50,50,50,0.8)', bordercolor=font_color_on_dark_paper, font_color=font_color_on_dark_paper, y=0.05, x=0.95, xanchor='right', yanchor='bottom'),
         **common_layout_args_others
     )
