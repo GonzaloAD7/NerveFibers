@@ -110,8 +110,7 @@ def parse_wrl(file_path):
             except UnicodeDecodeError:
                 if enc == encodings_to_try[-1]: # If it's the last attempt
                     print(f"Error: Could not decode file {os.path.basename(file_path)} with any attempted encoding.")
-                    # messagebox.showerror("Error de Codificación", f"No se pudo decodificar el archivo:\n{os.path.basename(file_path)}\n\nAsegúrate de que sea un archivo VRML válido.")
-                    print(f"Error de Codificación: No se pudo decodificar el archivo: {os.path.basename(file_path)}. Asegúrate de que sea un archivo VRML válido.")
+                    # print(f"Error de Codificación: No se pudo decodificar el archivo: {os.path.basename(file_path)}. Asegúrate de que sea un archivo VRML válido.")
                     return None
                 continue
             except Exception as e_inner: # Catch other file reading errors
@@ -159,13 +158,11 @@ def parse_wrl(file_path):
 
     except FileNotFoundError:
         print(f"Error: File not found at {file_path}")
-        # messagebox.showerror("Error de Archivo", f"No se encontró el archivo:\n{file_path}")
-        print(f"Error de Archivo: No se encontró el archivo: {file_path}")
+        # print(f"Error de Archivo: No se encontró el archivo: {file_path}")
         return None
     except Exception as e:
         print(f"An unexpected error occurred during parsing {os.path.basename(file_path)}: {e}")
-        # messagebox.showerror("Error Inesperado", f"Ocurrió un error inesperado al parsear el archivo:\n{os.path.basename(file_path)}\n\nError: {e}")
-        print(f"Error Inesperado: Ocurrió un error inesperado al parsear el archivo: {os.path.basename(file_path)}. Error: {e}")
+        # print(f"Error Inesperado: Ocurrió un error inesperado al parsear el archivo: {os.path.basename(file_path)}. Error: {e}")
         return None
 
     if not all_final_segments:

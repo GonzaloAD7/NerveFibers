@@ -1,116 +1,175 @@
 import dash
 from dash import dcc, html
 from dash.dependencies import Input, Output, State
+import dash_bootstrap_components as dbc
 import base64
 import io
 import os
 import tempfile
 import plotly.graph_objects as go
 
-# Import your existing modules
-# Ensure these files are in the same directory or accessible via PYTHONPATH
-import file_parser_dash as file_parser # Using the modified version
+import file_parser 
 import analysis
-import visualization_dash as visualization # Using the modified version
+import visualization 
 
 # Configuration
-MAX_FILES = 1000 # Max number of files to upload at once
-MAX_FILE_SIZE_MB = 5 # Max size per file in MB
+MAX_FILES = 1000 
+MAX_FILE_SIZE_MB = 5 
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 
-# Initialize the Dash app
-# Using a Bootstrap theme for better default styling
-# You might need to install dash-bootstrap-components: pip install dash-bootstrap-components
-try:
-    import dash_bootstrap_components as dbc
-    external_stylesheets = [dbc.themes.BOOTSTRAP]
-except ImportError:
-    print("dash-bootstrap-components not found, using default Dash styling.")
-    external_stylesheets = []
+app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])
+server = app.server 
 
-app = dash.Dash(__name__, external_stylesheets=external_stylesheets)
-server = app.server # Expose server for potential deployment (e.g., Gunicorn)
+PAGE_BACKGROUND_COLOR = '#121212' 
+SIDEBAR_BACKGROUND_COLOR = '#1E1E1E' 
+TEXT_COLOR_LIGHT = '#FFFFFF' 
+LOADING_SPINNER_COLOR = '#007BFF' 
 
-# --- App Layout ---
-app.layout = dbc.Container([
-    dbc.Row(dbc.Col(html.H1("Analizador Interactivo de Fibras WRL", className="text-center my-4"), width=12)),
+sidebar_style = {
+    "position": "fixed",
+    "top": 0,
+    "left": 0,
+    "bottom": 0,
+    "width": "20rem", 
+    "padding": "2rem 1rem",
+    "background-color": SIDEBAR_BACKGROUND_COLOR,
+    "color": TEXT_COLOR_LIGHT,
+    "display": "flex", 
+    "flexDirection": "column",
+    "justifyContent": "space-between" # Helps push upload to bottom if legend is empty
+}
 
-    dbc.Row(dbc.Col(dcc.Upload(
-        id='upload-data',
-        children=html.Div([
-            'Arrastra y suelta o ',
-            html.A('Selecciona Archivos WRL', className="text-primary")
-        ]),
-        style={
-            'width': '100%',
-            'height': '60px',
-            'lineHeight': '60px',
-            'borderWidth': '1px',
-            'borderStyle': 'dashed',
-            'borderRadius': '5px',
-            'textAlign': 'center',
-            'margin': '10px 0'
-        },
-        multiple=True # Allow multiple files to be uploaded
-    ), width=12)),
+content_style = {
+    "margin-left": "22rem", 
+    "margin-right": "2rem",
+    "padding": "2rem 1rem",
+    "background-color": PAGE_BACKGROUND_COLOR, 
+    "min-height": "100vh",
+    "color": TEXT_COLOR_LIGHT 
+}
 
-    dbc.Row(dbc.Col(
-        dcc.Loading(
-            id="loading-graph",
-            type="default", # or "circle", "cube", etc.
+# Style for the new fiber legend area
+fiber_legend_area_style = {
+    'flexGrow': 1, # Allows this div to take up available space
+    'overflowY': 'auto', # Makes it scrollable
+    'padding': '0.5rem',
+    'margin': '1rem 0', # Margin above and below
+    'border': f'1px solid {TEXT_COLOR_LIGHT}50', # Subtle border
+    'borderRadius': '5px',
+    'maxHeight': 'calc(100vh - 25rem)' # Approximate max height, adjust as needed
+}
+
+
+app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeight': '100vh'}, children=[
+    html.Div( # Sidebar
+        [
+            html.Div([ # Top section of sidebar (title and top buttons)
+                html.H2("Nerve Fibers Direction Analyzer", className="display-6", style={'color': TEXT_COLOR_LIGHT, 'textAlign':'center', 'marginBottom':'2rem'}),
+                dbc.Button("Exportar Resultados", id="export-button", className="mb-2 w-100 sidebar-button", disabled=True),
+                dbc.Button("Botón Vacío 1", id="empty-button-1",  className="mb-2 w-100 sidebar-button", disabled=True),
+                dbc.Button("Botón Vacío 2", id="empty-button-2",  className="mb-3 w-100 sidebar-button", disabled=True),
+            ]),
+            
+            html.Div(id='fiber-legend-area', children=[html.P("Ninguna fibra cargada.", style={'textAlign':'center', 'opacity':0.7})], style=fiber_legend_area_style), # Fiber legend area
+            
+            dcc.Upload( # Bottom section of sidebar (upload button)
+                id='upload-data',
+                children=dbc.Button(
+                    "Cargar Nuevas Fibras (.wrl)",
+                    id='upload-button-styled', 
+                    className="w-100 sidebar-button", # Apply sidebar-button class
+                    style={'paddingTop': '0.75rem', 'paddingBottom': '0.75rem', 'fontSize': '1.1rem'} # Taller button
+                ),
+                multiple=True,
+                style={'textAlign': 'center', 'marginTop': 'auto'} # marginTop: 'auto' helps push to bottom with flex
+            )
+        ],
+        style=sidebar_style,
+    ),
+
+    html.Div(id="page-content", style=content_style, children=[ # Main content
+        dcc.Loading( 
+            id="loading-content-spinner", 
+            type="default", 
+            color=LOADING_SPINNER_COLOR, 
             children=[
-                dcc.Graph(id='fiber-plot', style={'height': '80vh'}) # Adjust height as needed
+                dbc.Row([
+                    dbc.Col(md=9, children=[
+                        html.Div(id='main-3d-plot-wrapper', children=[
+                            dbc.Row(dbc.Col(dcc.Graph(id='main-3d-plot', style={'height': '60vh'})))
+                        ]),
+                        html.Div(id='secondary-plots-wrapper', children=[
+                            dbc.Row([
+                                dbc.Col(dcc.Graph(id='sphere-plot', style={'height': '35vh'}), md=6),
+                                dbc.Col(dcc.Graph(id='polar-plot', style={'height': '35vh'}), md=6),
+                            ], className="mt-3")
+                        ])
+                    ]),
+                    dbc.Col(md=3, children=[
+                        html.H4("Resultados Numéricos", style={'color': TEXT_COLOR_LIGHT, 'marginTop':'0rem', 'marginBottom':'1rem'}),
+                        html.Div(id='results-output-area', 
+                                 children="Vector Director Promedio: Aún no calculado."
+                        )
+                    ])
+                ])
             ]
-        ), width=12
-    )),
+        ),
+        dbc.Row(dbc.Col(html.Div(id='message-area', className="my-3"), width=12)) 
+    ])
+])
 
-    dbc.Row(dbc.Col(html.Div(id='message-area', className="my-3"), width=12)),
 
-    dbc.Row(dbc.Col(html.Details([
-        html.Summary('Instrucciones y Notas', style={'cursor': 'pointer', 'fontWeight': 'bold'}),
-        html.P(f"Carga hasta {MAX_FILES} archivos .wrl. Tamaño máximo por archivo: {MAX_FILE_SIZE_MB} MB."),
-        html.P("Los archivos son procesados en el servidor y los resultados se visualizan abajo."),
-        html.P("Los mensajes de error del procesamiento de archivos se mostrarán en la consola del servidor (donde ejecutaste 'python app_dash.py') y parcialmente aquí si es posible.")
-    ]), width=12, className="my-4"))
-
-], fluid=True) # fluid=True makes the container use the full width
-
-# --- Callback to process uploaded files and update the graph ---
 @app.callback(
-    [Output('fiber-plot', 'figure'),
-     Output('message-area', 'children')],
+    [Output('main-3d-plot', 'figure'),
+     Output('sphere-plot', 'figure'),
+     Output('polar-plot', 'figure'),
+     Output('results-output-area', 'children'),
+     Output('message-area', 'children'),
+     Output('main-3d-plot-wrapper', 'style'), 
+     Output('secondary-plots-wrapper', 'style'),
+     Output('fiber-legend-area', 'children') # New output for fiber legend
+     ],
     [Input('upload-data', 'contents')],
     [State('upload-data', 'filename')]
 )
-def update_output(list_of_contents, list_of_names):
+def update_graphs_and_results(list_of_contents, list_of_names):
+    initial_graph_wrapper_style = {'display': 'none'}
+    visible_graph_wrapper_style = {'display': 'block'} 
+
+    empty_main_fig = visualization.create_empty_figure("Visualización Espacial de Fibras", height=500)
+    empty_sphere_fig = visualization.create_empty_figure("Esfera de Dirección")
+    empty_polar_fig = visualization.create_empty_figure("Mapa Polar de Direcciones")
+    results_text = "Vector Director Promedio: Aún no calculado."
+    alerts = []
+    fiber_legend_children = [html.P("Ninguna fibra cargada.", style={'textAlign':'center', 'opacity':0.7})]
+
+
     if list_of_contents is None or not list_of_contents:
-        # Return an empty figure with a prompt if no files are uploaded initially
-        fig = go.Figure()
-        fig.update_layout(
-            title_text="Carga archivos .wrl para visualizar",
-            xaxis_showgrid=False, yaxis_showgrid=False,
-            xaxis_zeroline=False, yaxis_zeroline=False,
-            xaxis_visible=False, yaxis_visible=False,
-            height=600 # Ensure some height
-        )
-        return fig, ""
+        return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
+                results_text, alerts, 
+                initial_graph_wrapper_style, initial_graph_wrapper_style,
+                fiber_legend_children)
+
+    current_main_wrapper_style = visible_graph_wrapper_style
+    current_secondary_wrapper_style = visible_graph_wrapper_style
 
     if len(list_of_contents) > MAX_FILES:
         error_message = f"Error: Has intentado subir {len(list_of_contents)} archivos. El máximo permitido es {MAX_FILES}."
-        # Create an empty figure with the error message
-        fig = go.Figure()
-        fig.update_layout(title_text=error_message, height=600)
-        return fig, dbc.Alert(error_message, color="danger")
+        alerts.append(dbc.Alert(error_message, color="danger", dismissable=True))
+        return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
+                results_text, alerts,
+                initial_graph_wrapper_style, initial_graph_wrapper_style,
+                fiber_legend_children)
 
     fiber_data_list = []
-    processed_files_info = []
-    error_messages = []
-    temp_file_paths = [] # To store paths of temporary files for cleanup
+    temp_file_paths = [] 
+    processed_filenames_for_legend = []
+
 
     for i, (content, name) in enumerate(zip(list_of_contents, list_of_names)):
         if name and not name.lower().endswith('.wrl'):
             msg = f"Archivo '{name}' omitido: no es un archivo .wrl."
-            processed_files_info.append(html.P(msg, style={'color': 'orange'}))
+            alerts.append(dbc.Alert(msg, color="warning", dismissable=True, duration=5000))
             print(msg)
             continue
 
@@ -119,102 +178,73 @@ def update_output(list_of_contents, list_of_names):
 
         if len(decoded_content) > MAX_FILE_SIZE_BYTES:
             msg = f"Archivo '{name}' omitido: excede el tamaño máximo de {MAX_FILE_SIZE_MB} MB."
-            processed_files_info.append(html.P(msg, style={'color': 'orange'}))
+            alerts.append(dbc.Alert(msg, color="warning", dismissable=True, duration=5000))
             print(msg)
             continue
         
         try:
-            # Create a temporary file to pass to parse_wrl
-            # tempfile.NamedTemporaryFile creates a file that is deleted when closed.
-            # We need to keep it open for parse_wrl and delete it manually after.
-            # Or, ensure parse_wrl can handle BytesIO if possible (requires parser modification)
-            
-            # Using a temporary file that we manage
             fd, temp_file_path = tempfile.mkstemp(suffix=".wrl", prefix="upload_")
-            temp_file_paths.append(temp_file_path) # Add to list for cleanup
-            
-            with os.fdopen(fd, 'wb') as tmp: # Open in binary write mode
+            temp_file_paths.append(temp_file_path)
+            with os.fdopen(fd, 'wb') as tmp:
                 tmp.write(decoded_content)
             
             print(f"Procesando archivo (temporal): {name} -> {temp_file_path}")
-            extracted_segments = file_parser.parse_wrl(temp_file_path) # Use the actual path
+            extracted_segments = file_parser.parse_wrl(temp_file_path) 
 
             if extracted_segments:
                 line_properties = analysis.calculate_3d_line_properties(extracted_segments)
                 if line_properties:
                     fiber_data_list.append({
-                        'filename': name,
+                        'filename': name, # Store original filename
                         'segments': extracted_segments,
                         'properties': line_properties
                     })
-                    processed_files_info.append(html.P(f"Archivo '{name}' procesado exitosamente.", style={'color': 'green'}))
+                    processed_filenames_for_legend.append(name) # Add to legend list
                 else:
                     msg = f"Archivo '{name}': parseado pero no se pudieron calcular propiedades."
-                    processed_files_info.append(html.P(msg, style={'color': 'orange'}))
-                    print(f"    -> {msg}") # Log to server console
+                    alerts.append(dbc.Alert(msg, color="warning", dismissable=True))
+                    print(f"    -> {msg}") 
             else:
                 msg = f"Archivo '{name}': no se pudo parsear o no se encontraron puntos."
-                processed_files_info.append(html.P(msg, style={'color': 'red'}))
-                print(f"    -> {msg}") # Log to server console
-
+                alerts.append(dbc.Alert(msg, color="danger", dismissable=True))
+                print(f"    -> {msg}") 
         except Exception as e:
             error_msg = f"Error procesando el archivo '{name}': {str(e)}"
-            print(error_msg) # Log to server console
-            error_messages.append(html.P(error_msg, style={'color': 'red'}))
-        # No finally block here for temp file deletion, handled after loop
-
-    # Clean up all temporary files
-    for path in temp_file_paths:
-        try:
-            os.remove(path)
-            print(f"Archivo temporal eliminado: {path}")
-        except OSError as e:
-            print(f"Error eliminando archivo temporal {path}: {e}")
-
-
-    if not fiber_data_list and not error_messages:
-        if not any(name.lower().endswith('.wrl') for name in list_of_names if name):
-             message = "No se seleccionaron archivos .wrl válidos."
-        else:
-             message = "No se pudieron procesar datos de los archivos .wrl seleccionados. Revisa la consola del servidor para más detalles."
+            print(error_msg) 
+            alerts.append(dbc.Alert(error_msg, color="danger", dismissable=True))
         
-        fig = go.Figure()
-        fig.update_layout(title_text=message, height=600)
-        return fig, dbc.Alert(message, color="warning")
+    for path in temp_file_paths:
+        try: os.remove(path)
+        except OSError as e: print(f"Error eliminando archivo temporal {path}: {e}")
 
-    # Generate the plot using the modified visualization function
+    if processed_filenames_for_legend:
+        fiber_legend_children = [html.P(f, className="fiber-legend-item", style={'marginBottom':'0.2rem', 'fontSize':'0.85rem', 'overflow':'hidden', 'textOverflow':'ellipsis', 'whiteSpace':'nowrap'}) for f in processed_filenames_for_legend]
+    else:
+        fiber_legend_children = [html.P("Ninguna fibra procesada.", style={'textAlign':'center', 'opacity':0.7})]
+
+
+    if not fiber_data_list:
+        if not any(alert.color == "danger" for alert in alerts): 
+             alerts.append(dbc.Alert("No se pudieron procesar datos válidos de los archivos .wrl seleccionados.", color="info", dismissable=True))
+        return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
+                results_text, alerts,
+                initial_graph_wrapper_style, initial_graph_wrapper_style,
+                fiber_legend_children)
+
     try:
-        fig = visualization.plot_multiple_fibers(fiber_data_list)
+        plot_outputs = visualization.plot_fibers_for_layout(fiber_data_list)
+        return (plot_outputs['main_3d'], plot_outputs['sphere'], plot_outputs['polar'], 
+                plot_outputs['results_text'], alerts,
+                current_main_wrapper_style, current_secondary_wrapper_style,
+                fiber_legend_children)
     except Exception as e:
-        plot_error_msg = f"Error generando el gráfico: {str(e)}"
+        plot_error_msg = f"Error generando los gráficos: {str(e)}"
         print(plot_error_msg)
-        fig = go.Figure() # Empty figure on error
-        fig.update_layout(title_text="Error al generar el gráfico. Revisa la consola.", height=600)
-        error_messages.append(html.P(plot_error_msg, style={'color': 'red'}))
+        alerts.append(dbc.Alert(plot_error_msg, color="danger", dismissable=True))
+        return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
+                "Error al generar resultados.", alerts,
+                initial_graph_wrapper_style, initial_graph_wrapper_style,
+                fiber_legend_children)
 
-
-    # Combine messages
-    all_messages = []
-    if processed_files_info:
-        all_messages.append(html.H5("Estado del Procesamiento de Archivos:"))
-        all_messages.extend(processed_files_info)
-    if error_messages:
-        all_messages.append(html.H5("Errores Adicionales:"))
-        all_messages.extend(error_messages)
-    
-    # If using dash-bootstrap-components, you can make messages look nicer
-    if external_stylesheets and any("bootstrap" in s for s in external_stylesheets):
-        final_messages = [dbc.Alert(m.children if hasattr(m, 'children') else str(m) , color=m.style.get('color', 'info') if hasattr(m, 'style') else 'info', dismissable=True, duration=10000 if m.style.get('color', 'info') == 'green' else None) if isinstance(m, html.P) else m for m in all_messages]
-
-    else: # Fallback for plain Dash
-        final_messages = all_messages
-
-
-    return fig, final_messages
-
-
-# --- Run the app ---
 if __name__ == '__main__':
-    # For development, debug=True is useful.
-    # For production, use a proper WSGI server like Gunicorn and set debug=False.
     app.run(debug=True, port=8050)

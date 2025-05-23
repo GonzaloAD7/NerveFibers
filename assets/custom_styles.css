@@ -1,0 +1,120 @@
+/* assets/custom_styles.css */
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  margin: 0; /* Remove default body margin */
+}
+
+/* Sidebar button styling */
+.sidebar-button {
+  background-color: white !important;
+  color: #1E1E1E !important; /* Dark text for contrast on white button */
+  border: 1px solid #555 !important; /* Subtle border */
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out; /* Smooth transition */
+}
+
+.sidebar-button:hover {
+  background-color: #007bff !important; /* Primary blue on hover */
+  color: white !important;
+  border-color: #0056b3 !important;
+}
+
+/* Style for the results output area */
+#results-output-area {
+    color: #FFFFFF; /* White text */
+    white-space: pre-line; /* Respect newlines from Python string */
+    background-color: #1E1E1E; /* Dark background, same as sidebar */
+    padding: 1rem;
+    border-radius: 5px;
+    min-height: calc(95vh - 4rem); /* Adjust based on H4 title and padding */
+    border: 1px solid #444; /* Subtle border */
+    overflow-y: auto; /* Allow scrolling for long results */
+    font-family: "Courier New", Courier, monospace; /* Monospace for results */
+    font-size: 0.9rem;
+}
+
+/* Style for the fiber legend area */
+#fiber-legend-area {
+    /* Styles mostly defined inline in app_dash.py for dynamic sizing */
+    /* Ensure scrollbar is styled for dark theme if browser defaults are not good */
+    scrollbar-width: thin; /* For Firefox */
+    scrollbar-color: #555 #1E1E1E; /* thumb track for Firefox */
+}
+
+#fiber-legend-area::-webkit-scrollbar { /* For Chrome, Safari, Edge */
+    width: 8px;
+}
+
+#fiber-legend-area::-webkit-scrollbar-track {
+    background: #1E1E1E; /* Sidebar background color */
+}
+
+#fiber-legend-area::-webkit-scrollbar-thumb {
+    background-color: #555; /* A slightly lighter grey for the thumb */
+    border-radius: 10px;
+    border: 2px solid #1E1E1E; /* Creates padding around thumb */
+}
+
+.fiber-legend-item {
+    padding: 0.1rem 0.3rem;
+    border-bottom: 1px dotted #444; /* Separator for items */
+    color: #adb5bd; /* Muted text color for legend items */
+}
+.fiber-legend-item:last-child {
+    border-bottom: none; /* No border for the last item */
+}
+
+
+/* Style for the message area (alerts) to be more visible on black background */
+#message-area .alert { /* General alert styling for better visibility */
+    border-width: 2px;
+    opacity: 0.9;
+}
+
+#message-area .alert-warning {
+    background-color: #332700 !important;
+    color: #FFC107 !important;
+    border-color: #FFC107 !important;
+}
+#message-area .alert-danger {
+    background-color: #40151a !important; /* Darker red background */
+    color: #f8d7da !important; /* Lighter red text */
+    border-color: #f5c6cb !important; /* Lighter red border */
+}
+#message-area .alert-info {
+    background-color: #002733 !important;
+    color: #17A2B8 !important; /* Bootstrap info blue */
+    border-color: #17A2B8 !important;
+}
+#message-area .alert-success { 
+    background-color: #00330c !important;
+    color: #28A745 !important; /* Bootstrap success green */
+    border-color: #28A745 !important;
+}
+
+/* Ensure graph titles are visible if they inherit page text color */
+.js-plotly-plot .plotly .gtitle {
+    fill: #FFFFFF !important; /* White title for dark paper graphs */
+}
+
+/* Ensure axis labels on graphs are black (for light plot area) */
+.js-plotly-plot .plotly .xaxislayer-above .xtitle,
+.js-plotly-plot .plotly .yaxislayer-above .ytitle,
+.js-plotly-plot .plotly .zaxislayer-above .ztitle,
+.js-plotly-plot .plotly .colorbartitle {
+    fill: #000000 !important;
+}
+
+/* Ensure tick labels on graphs are black (for light plot area) */
+.js-plotly-plot .plotly .xtick text,
+.js-plotly-plot .plotly .ytick text,
+.js-plotly-plot .plotly .ztick text {
+    fill: #000000 !important;
+    stroke: none !important; 
+}
+
+/* Ensure polar tick labels on dark paper are visible */
+.js-plotly-plot .plotly .angularaxis-tick text {
+    fill: #FFFFFF !important; /* White for angular ticks on dark paper */
+    stroke: none !important;
+}
