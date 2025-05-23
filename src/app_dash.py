@@ -36,7 +36,6 @@ sidebar_style = {
     "color": TEXT_COLOR_LIGHT,
     "display": "flex", 
     "flexDirection": "column",
-    "justifyContent": "space-between" # Helps push upload to bottom if legend is empty
 }
 
 content_style = {
@@ -48,40 +47,40 @@ content_style = {
     "color": TEXT_COLOR_LIGHT 
 }
 
-# Style for the new fiber legend area
-fiber_legend_area_style = {
-    'flexGrow': 1, # Allows this div to take up available space
-    'overflowY': 'auto', # Makes it scrollable
+fiber_legend_list_style = {
+    'overflowY': 'auto', # For vertical scroll of the list
     'padding': '0.5rem',
-    'margin': '1rem 0', # Margin above and below
-    'border': f'1px solid {TEXT_COLOR_LIGHT}50', # Subtle border
+    'border': f'1px solid {TEXT_COLOR_LIGHT}20', 
     'borderRadius': '5px',
-    'maxHeight': 'calc(100vh - 25rem)' # Approximate max height, adjust as needed
+    'maxHeight': 'calc(100vh - 32rem)' 
 }
 
 
 app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeight': '100vh'}, children=[
     html.Div( # Sidebar
         [
-            html.Div([ # Top section of sidebar (title and top buttons)
+            html.Div([ # Top section of sidebar
                 html.H2("Nerve Fibers Direction Analyzer", className="display-6", style={'color': TEXT_COLOR_LIGHT, 'textAlign':'center', 'marginBottom':'2rem'}),
                 dbc.Button("Exportar Resultados", id="export-button", className="mb-2 w-100 sidebar-button", disabled=True),
                 dbc.Button("Botón Vacío 1", id="empty-button-1",  className="mb-2 w-100 sidebar-button", disabled=True),
                 dbc.Button("Botón Vacío 2", id="empty-button-2",  className="mb-3 w-100 sidebar-button", disabled=True),
             ]),
             
-            html.Div(id='fiber-legend-area', children=[html.P("Ninguna fibra cargada.", style={'textAlign':'center', 'opacity':0.7})], style=fiber_legend_area_style), # Fiber legend area
+            html.Div(id='fiber-legend-section-wrapper', style={'display': 'none', 'flexGrow': 1, 'display':'flex', 'flexDirection':'column', 'minHeight':0}, children=[
+                html.H5("Selected Files", id='fiber-legend-title', style={'color': TEXT_COLOR_LIGHT, 'marginTop': '1rem', 'marginBottom':'0.5rem', 'textAlign':'center'}),
+                html.Div(id='fiber-legend-list', style=fiber_legend_list_style) 
+            ]),
             
-            dcc.Upload( # Bottom section of sidebar (upload button)
+            dcc.Upload( # Bottom section of sidebar
                 id='upload-data',
                 children=dbc.Button(
                     "Cargar Nuevas Fibras (.wrl)",
                     id='upload-button-styled', 
-                    className="w-100 sidebar-button", # Apply sidebar-button class
-                    style={'paddingTop': '0.75rem', 'paddingBottom': '0.75rem', 'fontSize': '1.1rem'} # Taller button
+                    className="w-100 sidebar-button", 
+                    style={'paddingTop': '0.75rem', 'paddingBottom': '0.75rem', 'fontSize': '1.1rem', 'marginTop': '1rem'} 
                 ),
                 multiple=True,
-                style={'textAlign': 'center', 'marginTop': 'auto'} # marginTop: 'auto' helps push to bottom with flex
+                style={'textAlign': 'center', 'marginTop': 'auto'} 
             )
         ],
         style=sidebar_style,
@@ -127,7 +126,8 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
      Output('message-area', 'children'),
      Output('main-3d-plot-wrapper', 'style'), 
      Output('secondary-plots-wrapper', 'style'),
-     Output('fiber-legend-area', 'children') # New output for fiber legend
+     Output('fiber-legend-section-wrapper', 'style'), 
+     Output('fiber-legend-list', 'children')      
      ],
     [Input('upload-data', 'contents')],
     [State('upload-data', 'filename')]
@@ -135,23 +135,27 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
 def update_graphs_and_results(list_of_contents, list_of_names):
     initial_graph_wrapper_style = {'display': 'none'}
     visible_graph_wrapper_style = {'display': 'block'} 
+    hidden_legend_section_style = {'display': 'none'}
+    visible_legend_section_style = {'flexGrow': 1, 'display':'flex', 'flexDirection':'column', 'minHeight':0, 'marginTop': '1rem', 'marginBottom': '1rem'}
+
 
     empty_main_fig = visualization.create_empty_figure("Visualización Espacial de Fibras", height=500)
     empty_sphere_fig = visualization.create_empty_figure("Esfera de Dirección")
     empty_polar_fig = visualization.create_empty_figure("Mapa Polar de Direcciones")
     results_text = "Vector Director Promedio: Aún no calculado."
     alerts = []
-    fiber_legend_children = [html.P("Ninguna fibra cargada.", style={'textAlign':'center', 'opacity':0.7})]
+    fiber_legend_list_children = [] 
 
 
     if list_of_contents is None or not list_of_contents:
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
                 results_text, alerts, 
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                fiber_legend_children)
+                hidden_legend_section_style, fiber_legend_list_children)
 
     current_main_wrapper_style = visible_graph_wrapper_style
     current_secondary_wrapper_style = visible_graph_wrapper_style
+    current_legend_section_style = hidden_legend_section_style 
 
     if len(list_of_contents) > MAX_FILES:
         error_message = f"Error: Has intentado subir {len(list_of_contents)} archivos. El máximo permitido es {MAX_FILES}."
@@ -159,13 +163,11 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
                 results_text, alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                fiber_legend_children)
+                hidden_legend_section_style, fiber_legend_list_children)
 
     fiber_data_list = []
     temp_file_paths = [] 
-    processed_filenames_for_legend = []
-
-
+    
     for i, (content, name) in enumerate(zip(list_of_contents, list_of_names)):
         if name and not name.lower().endswith('.wrl'):
             msg = f"Archivo '{name}' omitido: no es un archivo .wrl."
@@ -195,11 +197,10 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 line_properties = analysis.calculate_3d_line_properties(extracted_segments)
                 if line_properties:
                     fiber_data_list.append({
-                        'filename': name, # Store original filename
+                        'filename': name, 
                         'segments': extracted_segments,
                         'properties': line_properties
                     })
-                    processed_filenames_for_legend.append(name) # Add to legend list
                 else:
                     msg = f"Archivo '{name}': parseado pero no se pudieron calcular propiedades."
                     alerts.append(dbc.Alert(msg, color="warning", dismissable=True))
@@ -217,11 +218,6 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         try: os.remove(path)
         except OSError as e: print(f"Error eliminando archivo temporal {path}: {e}")
 
-    if processed_filenames_for_legend:
-        fiber_legend_children = [html.P(f, className="fiber-legend-item", style={'marginBottom':'0.2rem', 'fontSize':'0.85rem', 'overflow':'hidden', 'textOverflow':'ellipsis', 'whiteSpace':'nowrap'}) for f in processed_filenames_for_legend]
-    else:
-        fiber_legend_children = [html.P("Ninguna fibra procesada.", style={'textAlign':'center', 'opacity':0.7})]
-
 
     if not fiber_data_list:
         if not any(alert.color == "danger" for alert in alerts): 
@@ -229,14 +225,25 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
                 results_text, alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                fiber_legend_children)
+                hidden_legend_section_style, fiber_legend_list_children)
 
     try:
         plot_outputs = visualization.plot_fibers_for_layout(fiber_data_list)
+        
+        if plot_outputs.get('legend_data'):
+            current_legend_section_style = visible_legend_section_style
+            for item in plot_outputs['legend_data']:
+                # Removed the bullet point span
+                fiber_legend_list_children.append(
+                    html.Div([
+                        html.Span(item['filename'], className="fiber-legend-filename") # Only the filename
+                    ], className="fiber-legend-item-row")
+                )
+        
         return (plot_outputs['main_3d'], plot_outputs['sphere'], plot_outputs['polar'], 
                 plot_outputs['results_text'], alerts,
                 current_main_wrapper_style, current_secondary_wrapper_style,
-                fiber_legend_children)
+                current_legend_section_style, fiber_legend_list_children)
     except Exception as e:
         plot_error_msg = f"Error generando los gráficos: {str(e)}"
         print(plot_error_msg)
@@ -244,7 +251,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
                 "Error al generar resultados.", alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                fiber_legend_children)
+                hidden_legend_section_style, fiber_legend_list_children)
 
 if __name__ == '__main__':
     app.run(debug=True, port=8050)

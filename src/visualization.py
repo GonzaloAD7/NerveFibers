@@ -49,46 +49,43 @@ def create_empty_figure(title="No hay datos para mostrar", height=300):
     fig = go.Figure()
     fig.update_layout(
         title_text=title,
-        title_font_color='white', # Title color for dark paper
-        paper_bgcolor='rgba(30,30,30,1)', # Dark grey paper background (#1E1E1E)
-        plot_bgcolor='rgba(255,255,255,1)', # Plot area remains white
-        font=dict(color="white"), # Default font color for other elements on dark paper
-        xaxis=dict(showgrid=False, zeroline=False, visible=False, color='black'), # Axis elements color for light plot
-        yaxis=dict(showgrid=False, zeroline=False, visible=False, color='black'), # Axis elements color for light plot
+        title_font_color='white', 
+        paper_bgcolor='rgba(30,30,30,1)', 
+        plot_bgcolor='rgba(255,255,255,1)', 
+        font=dict(color="white"), 
+        xaxis=dict(showgrid=False, zeroline=False, visible=False, color='black'), 
+        yaxis=dict(showgrid=False, zeroline=False, visible=False, color='black'), 
         height=height
     )
-    # For 3D scenes, explicitly set scene bgcolor for plot area
     if 'scene' in fig.layout:
         fig.update_layout(scene_bgcolor='rgba(255,255,255,1)')
-    # For polar plots, explicitly set polar bgcolor for plot area
     if 'polar' in fig.layout:
-        fig.update_layout(polar_bgcolor='rgba(240,240,240,1)') # Light grey for polar plot area
+        fig.update_layout(polar_bgcolor='rgba(240,240,240,1)')
     return fig
 
 def plot_fibers_for_layout(fiber_data_list):
     """
-    Generates three separate Plotly figures for the new layout and overall direction text.
-    The main 3D plot will have a dropdown for vector visibility and no default legend.
-    Figures will have dark paper_bgcolor and light plot_bgcolor.
+    Generates three separate Plotly figures for the new layout, overall direction text,
+    and legend data (filename, color).
+    Returns a dictionary: {'main_3d': fig_main, 'sphere': fig_sphere, 'polar': fig_polar, 
+                           'results_text': overall_vector_info_text, 'legend_data': legend_items_data}
     """
-    dark_paper_color = 'rgba(30,30,30,1)' # #1E1E1E as rgba
-    light_plot_color = 'rgba(255,255,255,1)' # White
-    light_polar_plot_color = 'rgba(240,240,240,1)' # Light grey for polar
+    dark_paper_color = 'rgba(30,30,30,1)' 
+    light_plot_color = 'rgba(255,255,255,1)' 
+    light_polar_plot_color = 'rgba(240,240,240,1)'
     font_color_on_dark_paper = 'white'
     font_color_on_light_plot = 'black'
-
 
     results = {
         'main_3d': create_empty_figure("Visualización Espacial de Fibras", height=500),
         'sphere': create_empty_figure("Esfera de Dirección"),
         'polar': create_empty_figure("Mapa Polar de Direcciones"),
-        'results_text': "Vector Director Promedio: No calculado"
+        'results_text': "Vector Director Promedio: No calculado",
+        'legend_data': [] # Initialize legend data
     }
-    # Apply dark paper to empty figures initially
     results['main_3d'].update_layout(paper_bgcolor=dark_paper_color, title_font_color=font_color_on_dark_paper, scene_bgcolor=light_plot_color)
     results['sphere'].update_layout(paper_bgcolor=dark_paper_color, title_font_color=font_color_on_dark_paper, scene_bgcolor=light_plot_color)
     results['polar'].update_layout(paper_bgcolor=dark_paper_color, title_font_color=font_color_on_dark_paper, polar_bgcolor=light_polar_plot_color)
-
 
     if not fiber_data_list:
         print("No fiber data to plot.")
@@ -98,10 +95,10 @@ def plot_fibers_for_layout(fiber_data_list):
     fig_sphere = go.Figure()
     fig_polar = go.Figure()
 
-    fiber_colors = pcolors.qualitative.Plotly
-    all_individual_vectors_props = []
-    all_points_combined = []
+    fiber_colors_plotly = pcolors.qualitative.Plotly # Use Plotly's default color sequence
+    all_individual_vectors_props = [] # Still used for internal calculations
     processed_fibers_count = 0
+    legend_items_data = [] # For returning filename and color
     
     fig_main_trace_indices = {'fiber': [], 'individual_vector': [], 'overall_vector': -1}
     fig_main_current_trace_idx = 0
@@ -114,7 +111,11 @@ def plot_fibers_for_layout(fiber_data_list):
            'direction_vector' not in properties or 'all_points' not in properties:
             continue
         processed_fibers_count += 1
-        fiber_color = fiber_colors[i % len(fiber_colors)]
+        
+        # Assign color from Plotly's sequence for consistency
+        current_fiber_color = fiber_colors_plotly[i % len(fiber_colors_plotly)]
+        legend_items_data.append({'filename': filename, 'color': current_fiber_color})
+
 
         for seg_idx, segment in enumerate(segments):
             segment_array = np.array(segment)
@@ -124,20 +125,33 @@ def plot_fibers_for_layout(fiber_data_list):
                               'showlegend': False, 
                               'visible': True, 'hoverinfo': 'name'}
                 if len(segment_array) > 1:
-                    fig_main.add_trace(go.Scatter3d(**trace_data, mode='lines', line=dict(color=fiber_color, width=2)))
+                    fig_main.add_trace(go.Scatter3d(**trace_data, mode='lines', line=dict(color=current_fiber_color, width=2)))
                 elif len(segment_array) == 1:
-                    fig_main.add_trace(go.Scatter3d(**trace_data, mode='markers', marker=dict(size=3, color=fiber_color)))
+                    fig_main.add_trace(go.Scatter3d(**trace_data, mode='markers', marker=dict(size=3, color=current_fiber_color)))
                 fig_main_trace_indices['fiber'].append(fig_main_current_trace_idx)
                 fig_main_current_trace_idx += 1
         
+        # Store props for internal use (like overall vector calculation)
         all_individual_vectors_props.append({
             'vector': properties['direction_vector'], 'mean_point': properties['mean_point'],
-            'all_points': properties['all_points'], 'color': adjust_color_brightness(fiber_color, 0.7),
-            'base_color': fiber_color, 'filename': filename
+            'all_points': properties['all_points'], 
+            'color': adjust_color_brightness(current_fiber_color, 0.7), # For individual vector lines if shown
+            'base_color': current_fiber_color, # Store the assigned color
+            'filename': filename
         })
-        all_points_combined.extend(properties['all_points'])
+        # all_points_combined is not directly used in this snippet for results, but might be for overall_direction
+        # all_points_combined.extend(properties['all_points'])
 
-    for i, vec_props in enumerate(all_individual_vectors_props):
+
+    # --- The rest of the function (vector calculations, populating other figures, layouts) remains largely the same ---
+    # Ensure all_points_combined is populated if needed by calculate_robust_overall_direction
+    all_points_combined = [pt for props in all_individual_vectors_props for pt in props['all_points']]
+
+
+    # (Vector calculations, dropdown menu setup, fig_sphere, fig_polar population as before)
+    # ... (Previous code for these sections) ...
+    # --- Add Individual Vector Traces to fig_main (Initially Invisible for dropdown) ---
+    for i_vec, vec_props in enumerate(all_individual_vectors_props): # Renamed i to i_vec
         mean_pt = vec_props['mean_point']; dir_vec = vec_props['vector']; color = vec_props['color']
         fiber_points_array = np.array(vec_props['all_points']); scale = 10 
         if fiber_points_array.size > 0: 
@@ -231,18 +245,20 @@ def plot_fibers_for_layout(fiber_data_list):
             fig_sphere.add_trace(go.Scatter3d(x=[0, ep[0]], y=[0, ep[1]], z=[0, ep[2]], mode='lines', line=dict(color=arrow_color, width=arrow_shaft_width), showlegend=False, hoverinfo='skip'))
             fig_sphere.add_trace(go.Cone(x=[ep[0]], y=[ep[1]], z=[ep[2]], u=[adir[0]], v=[adir[1]], w=[adir[2]], colorscale=[[0, arrow_color], [1, arrow_color]], sizeref=arrow_head_size_ref, anchor="tip", showscale=False, name=f"Dir. Gen.{name_suffix}", hoverinfo="name"))
 
-    polar_r_indiv, polar_theta_indiv, polar_colors_indiv, polar_hover_indiv = [], [], [], []
+    polar_r_indiv_data, polar_theta_indiv_data, polar_colors_indiv_data, polar_hover_indiv_data = [], [], [], [] # Renamed to avoid conflict
     for vec_props in all_individual_vectors_props:
         r, theta_deg = vector_to_polar_coords(vec_props['vector'])
-        polar_r_indiv.append(r); polar_theta_indiv.append(theta_deg)
-        polar_colors_indiv.append(vec_props['base_color'])
-        polar_hover_indiv.append(f"{vec_props['filename']}<br>r: {r:.2f}, θ: {theta_deg:.1f}°")
-    if polar_r_indiv:
-        fig_polar.add_trace(go.Scatterpolar(r=polar_r_indiv, theta=polar_theta_indiv, mode='markers', marker=dict(color=polar_colors_indiv, size=8, line=dict(color='black', width=0.5)), hovertext=polar_hover_indiv, hoverinfo="text", name="Fibras Individuales"))
+        polar_r_indiv_data.append(r); polar_theta_indiv_data.append(theta_deg)
+        polar_colors_indiv_data.append(vec_props['base_color'])
+        polar_hover_indiv_data.append(f"{vec_props['filename']}<br>r: {r:.2f}, θ: {theta_deg:.1f}°")
+    if polar_r_indiv_data:
+        fig_polar.add_trace(go.Scatterpolar(r=polar_r_indiv_data, theta=polar_theta_indiv_data, mode='markers', marker=dict(color=polar_colors_indiv_data, size=8, line=dict(color='black', width=0.5)), hovertext=polar_hover_indiv_data, hoverinfo="text", name="Fibras Individuales"))
     if overall_vector_present_in_main: 
         r_overall, theta_overall_deg = vector_to_polar_coords(overall_direction)
         fig_polar.add_trace(go.Scatterpolar(r=[r_overall], theta=[theta_overall_deg], mode='markers', marker=dict(color='black', size=12, symbol='star', line=dict(color='darkgrey', width=1)), name="Dir. General Promedio"))
 
+
+    # --- Layout Updates ---
     common_layout_args_fig_main = dict(
         paper_bgcolor=dark_paper_color,
         plot_bgcolor=light_plot_color, 
@@ -312,8 +328,7 @@ def plot_fibers_for_layout(fiber_data_list):
                 linecolor=font_color_on_light_plot, 
                 gridcolor='darkgrey', 
                 tickfont_color=font_color_on_light_plot,
-                # angle=0, # Explicitly set angle to 0 for horizontal text, or remove it
-                tickangle=0 # Ensures tick text is horizontal
+                tickangle=0 
             ),
             angularaxis=dict(
                 visible=True, direction="clockwise", period=360, rotation=90, 
@@ -322,7 +337,7 @@ def plot_fibers_for_layout(fiber_data_list):
                 ticktext=["0°(Y+)","45°","90°(X+)","135°","180°(Y-)","225°","270°(X-)","315°"], 
                 linecolor=font_color_on_light_plot, 
                 gridcolor='darkgrey', 
-                tickfont_color=font_color_on_dark_paper # Change to white/light color for visibility on dark paper
+                tickfont_color=font_color_on_dark_paper 
             )
         ),
         margin=dict(l=10, r=10, b=10, t=40),
@@ -334,5 +349,6 @@ def plot_fibers_for_layout(fiber_data_list):
     results['main_3d'] = fig_main
     results['sphere'] = fig_sphere
     results['polar'] = fig_polar
+    results['legend_data'] = legend_items_data # Add legend data to results
     
     return results

@@ -2,71 +2,84 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  margin: 0; /* Remove default body margin */
+  margin: 0; 
 }
 
 /* Sidebar button styling */
 .sidebar-button {
   background-color: white !important;
-  color: #1E1E1E !important; /* Dark text for contrast on white button */
-  border: 1px solid #555 !important; /* Subtle border */
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out; /* Smooth transition */
+  color: #1E1E1E !important; 
+  border: 1px solid #555 !important; 
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out; 
 }
 
 .sidebar-button:hover {
-  background-color: #007bff !important; /* Primary blue on hover */
+  background-color: #007bff !important; 
   color: white !important;
   border-color: #0056b3 !important;
 }
 
 /* Style for the results output area */
 #results-output-area {
-    color: #FFFFFF; /* White text */
-    white-space: pre-line; /* Respect newlines from Python string */
-    background-color: #1E1E1E; /* Dark background, same as sidebar */
+    color: #FFFFFF; 
+    white-space: pre-line; 
+    background-color: #1E1E1E; 
     padding: 1rem;
     border-radius: 5px;
-    min-height: calc(95vh - 4rem); /* Adjust based on H4 title and padding */
-    border: 1px solid #444; /* Subtle border */
-    overflow-y: auto; /* Allow scrolling for long results */
-    font-family: "Courier New", Courier, monospace; /* Monospace for results */
+    min-height: calc(95vh - 4rem); 
+    border: 1px solid #444; 
+    overflow-y: auto; 
+    font-family: "Courier New", Courier, monospace; 
     font-size: 0.9rem;
 }
 
-/* Style for the fiber legend area */
-#fiber-legend-area {
-    /* Styles mostly defined inline in app_dash.py for dynamic sizing */
-    /* Ensure scrollbar is styled for dark theme if browser defaults are not good */
-    scrollbar-width: thin; /* For Firefox */
-    scrollbar-color: #555 #1E1E1E; /* thumb track for Firefox */
+/* Style for the fiber legend list container */
+#fiber-legend-list {
+    overflow-y: auto; /* For vertical scroll of the list */
+    overflow-x: auto; /* For horizontal scroll of the entire block */
+    scrollbar-width: thin; 
+    scrollbar-color: #555 #1E1E1E; 
+    /* padding-right: 5px; Add some padding if scrollbar overlaps content */
 }
 
-#fiber-legend-area::-webkit-scrollbar { /* For Chrome, Safari, Edge */
+#fiber-legend-list::-webkit-scrollbar { 
     width: 8px;
+    height: 8px; /* Thickness for both vertical and horizontal scrollbars */
 }
 
-#fiber-legend-area::-webkit-scrollbar-track {
-    background: #1E1E1E; /* Sidebar background color */
+#fiber-legend-list::-webkit-scrollbar-track {
+    background: #1E1E1E; 
 }
 
-#fiber-legend-area::-webkit-scrollbar-thumb {
-    background-color: #555; /* A slightly lighter grey for the thumb */
+#fiber-legend-list::-webkit-scrollbar-thumb {
+    background-color: #555; 
     border-radius: 10px;
-    border: 2px solid #1E1E1E; /* Creates padding around thumb */
+    border: 2px solid #1E1E1E; 
 }
 
-.fiber-legend-item {
-    padding: 0.1rem 0.3rem;
-    border-bottom: 1px dotted #444; /* Separator for items */
-    color: #adb5bd; /* Muted text color for legend items */
+/* Styling for each item in the fiber legend */
+.fiber-legend-item-row {
+    display: flex; 
+    align-items: center; 
+    padding: 0.3rem 0.1rem; 
+    border-bottom: 1px dotted #444; 
+    color: #adb5bd; 
+    font-size: 0.85rem;
+    /* overflow-x: auto; REMOVED - scroll is now on #fiber-legend-list */
 }
-.fiber-legend-item:last-child {
-    border-bottom: none; /* No border for the last item */
+.fiber-legend-item-row:last-child {
+    border-bottom: none; 
+}
+
+.fiber-legend-filename {
+    white-space: nowrap; /* Crucial: prevents the filename from wrapping */
+    display: block; /* Ensures it takes up block space for nowrap to work effectively with potential parent width */
+    /* padding-right: 5px; Optional: if text gets too close to the container's edge */
 }
 
 
-/* Style for the message area (alerts) to be more visible on black background */
-#message-area .alert { /* General alert styling for better visibility */
+/* Style for the message area (alerts) */
+#message-area .alert { 
     border-width: 2px;
     opacity: 0.9;
 }
@@ -77,44 +90,38 @@ body {
     border-color: #FFC107 !important;
 }
 #message-area .alert-danger {
-    background-color: #40151a !important; /* Darker red background */
-    color: #f8d7da !important; /* Lighter red text */
-    border-color: #f5c6cb !important; /* Lighter red border */
+    background-color: #40151a !important; 
+    color: #f8d7da !important; 
+    border-color: #f5c6cb !important; 
 }
 #message-area .alert-info {
     background-color: #002733 !important;
-    color: #17A2B8 !important; /* Bootstrap info blue */
+    color: #17A2B8 !important; 
     border-color: #17A2B8 !important;
 }
 #message-area .alert-success { 
     background-color: #00330c !important;
-    color: #28A745 !important; /* Bootstrap success green */
+    color: #28A745 !important; 
     border-color: #28A745 !important;
 }
 
-/* Ensure graph titles are visible if they inherit page text color */
+/* Graph text styling (titles, axes, ticks) */
 .js-plotly-plot .plotly .gtitle {
-    fill: #FFFFFF !important; /* White title for dark paper graphs */
+    fill: #FFFFFF !important; 
 }
-
-/* Ensure axis labels on graphs are black (for light plot area) */
 .js-plotly-plot .plotly .xaxislayer-above .xtitle,
 .js-plotly-plot .plotly .yaxislayer-above .ytitle,
 .js-plotly-plot .plotly .zaxislayer-above .ztitle,
 .js-plotly-plot .plotly .colorbartitle {
     fill: #000000 !important;
 }
-
-/* Ensure tick labels on graphs are black (for light plot area) */
 .js-plotly-plot .plotly .xtick text,
 .js-plotly-plot .plotly .ytick text,
 .js-plotly-plot .plotly .ztick text {
     fill: #000000 !important;
     stroke: none !important; 
 }
-
-/* Ensure polar tick labels on dark paper are visible */
 .js-plotly-plot .plotly .angularaxis-tick text {
-    fill: #FFFFFF !important; /* White for angular ticks on dark paper */
+    fill: #FFFFFF !important; 
     stroke: none !important;
 }
