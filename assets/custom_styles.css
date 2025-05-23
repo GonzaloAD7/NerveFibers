@@ -6,14 +6,14 @@ body {
 }
 
 /* Sidebar button styling */
-.sidebar-button, .dropdown-menu-button .btn { /* Apply to DropdownMenu's button part too */
+.sidebar-button, .dropdown-menu-button .btn { 
   background-color: white !important;
   color: #1E1E1E !important; 
   border: 1px solid #555 !important; 
   transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out; 
-  text-align: center !important; /* Ensure text is centered */
-  display: block !important; /* Ensure it takes full width if w-100 is used */
-  width: 100%; /* Explicitly set width to 100% */
+  text-align: center !important; 
+  display: block !important; 
+  width: 100%; 
 }
 
 .sidebar-button:hover, .dropdown-menu-button .btn:hover {
@@ -22,27 +22,67 @@ body {
   border-color: #0056b3 !important;
 }
 
-/* Specific styling for the DropdownMenu toggle button if needed */
-.dropdown-menu-button > .btn { /* Targets the actual button within DropdownMenu */
-    padding-top: 0.5rem !important; /* Match other buttons if bs_size="md" is not enough */
+.dropdown-menu-button > .btn { 
+    padding-top: 0.5rem !important; 
     padding-bottom: 0.5rem !important;
-    font-size: 1rem !important; /* Match other buttons */
+    font-size: 1rem !important; 
 }
 
 
-/* Style for the results output area */
-#results-output-area {
-    color: #FFFFFF; 
-    white-space: pre-line; 
-    background-color: #1E1E1E; 
-    padding: 1rem;
-    border-radius: 5px;
-    min-height: calc(95vh - 4rem); 
-    border: 1px solid #444; 
-    overflow-y: auto; 
-    font-family: "Courier New", Courier, monospace; 
+/* Style for the results output area (now a card container) */
+.results-card-container {
+    /* Container can be mostly transparent or match page background */
+    /* The card itself will have the sidebar background color */
+    height: calc(95vh - 4rem); /* Match previous min-height for consistency */
+    overflow-y: auto; /* Allow scrolling if card content is too tall */
+    padding-top: 0.1rem; /* Small padding if needed */
+}
+
+.results-card {
+    background-color: #1E1E1E !important; /* Same as sidebar */
+    color: #FFFFFF !important;
+    border: 1px solid #444 !important;
     font-size: 0.9rem;
 }
+
+.results-card .card-header {
+    background-color: #2a2a2a !important; /* Slightly different header */
+    color: #FFFFFF !important;
+    font-weight: bold;
+    text-align: center;
+    padding: 0.5rem 0.75rem;
+}
+
+.results-card .card-body {
+    padding: 0.75rem;
+}
+
+.results-card .card-subtitle {
+    color: #adb5bd !important; /* Muted color for subtitles */
+    margin-top: 0.5rem;
+    margin-bottom: 0.3rem;
+    font-size: 0.95rem;
+    border-bottom: 1px solid #444;
+    padding-bottom: 0.2rem;
+}
+.results-card .card-subtitle:first-of-type {
+    margin-top: 0; /* No top margin for the first subtitle */
+}
+
+
+.results-label {
+    font-weight: 500; /* Slightly bolder labels */
+    color: #cccccc; /* Lighter grey for labels */
+    padding-right: 0.3rem !important; /* Ensure space between label and value */
+    text-align: right;
+}
+
+.results-value {
+    font-family: "Courier New", Courier, monospace;
+    color: #FFFFFF; /* White for values */
+    text-align: left;
+}
+
 
 /* Style for the fiber legend list container */
 #fiber-legend-list {
@@ -92,45 +132,26 @@ body {
     border-width: 2px;
     opacity: 0.9;
 }
-
 #message-area .alert-warning {
-    background-color: #332700 !important;
-    color: #FFC107 !important;
-    border-color: #FFC107 !important;
+    background-color: #332700 !important; color: #FFC107 !important; border-color: #FFC107 !important;
 }
 #message-area .alert-danger {
-    background-color: #40151a !important; 
-    color: #f8d7da !important; 
-    border-color: #f5c6cb !important; 
+    background-color: #40151a !important; color: #f8d7da !important; border-color: #f5c6cb !important; 
 }
 #message-area .alert-info {
-    background-color: #002733 !important;
-    color: #17A2B8 !important; 
-    border-color: #17A2B8 !important;
+    background-color: #002733 !important; color: #17A2B8 !important; border-color: #17A2B8 !important;
 }
 #message-area .alert-success { 
-    background-color: #00330c !important;
-    color: #28A745 !important; 
-    border-color: #28A745 !important;
+    background-color: #00330c !important; color: #28A745 !important; border-color: #28A745 !important;
 }
 
-/* Graph text styling (titles, axes, ticks) */
-.js-plotly-plot .plotly .gtitle {
-    fill: #FFFFFF !important; 
-}
+/* Graph text styling */
+.js-plotly-plot .plotly .gtitle { fill: #FFFFFF !important; }
 .js-plotly-plot .plotly .xaxislayer-above .xtitle,
 .js-plotly-plot .plotly .yaxislayer-above .ytitle,
 .js-plotly-plot .plotly .zaxislayer-above .ztitle,
-.js-plotly-plot .plotly .colorbartitle {
-    fill: #000000 !important;
-}
+.js-plotly-plot .plotly .colorbartitle { fill: #000000 !important; }
 .js-plotly-plot .plotly .xtick text,
 .js-plotly-plot .plotly .ytick text,
-.js-plotly-plot .plotly .ztick text {
-    fill: #000000 !important;
-    stroke: none !important; 
-}
-.js-plotly-plot .plotly .angularaxis-tick text {
-    fill: #FFFFFF !important; 
-    stroke: none !important;
-}
+.js-plotly-plot .plotly .ztick text { fill: #000000 !important; stroke: none !important; }
+.js-plotly-plot .plotly .angularaxis-tick text { fill: #FFFFFF !important; stroke: none !important;}

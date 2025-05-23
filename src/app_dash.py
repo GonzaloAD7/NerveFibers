@@ -7,9 +7,9 @@ import io
 import os
 import tempfile
 import plotly.graph_objects as go
-import pandas as pd # For CSV export
-import json # For JSON export
-import numpy as np # For numpy type conversion in JSON export
+import pandas as pd 
+import json 
+import numpy as np 
 
 import file_parser 
 import analysis
@@ -26,6 +26,7 @@ server = app.server
 PAGE_BACKGROUND_COLOR = '#121212' 
 SIDEBAR_BACKGROUND_COLOR = '#1E1E1E' 
 TEXT_COLOR_LIGHT = '#FFFFFF' 
+TEXT_COLOR_MUTED = '#adb5bd'
 LOADING_SPINNER_COLOR = '#007BFF' 
 
 sidebar_style = {
@@ -67,34 +68,34 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
     html.Div( # Sidebar
         [
             html.Div([ # Top section of sidebar
-                html.H2("Nerve Fibers Direction Analyzer", className="display-6", style={'color': TEXT_COLOR_LIGHT, 'textAlign':'center', 'marginBottom':'2rem'}),
+                html.H2("Nerve Fibers Direction Analyzer", className="display-6", style={'color': TEXT_COLOR_LIGHT, 'textAlign':'center', 'marginBottom':'2rem'}), # English
                 
                 dbc.DropdownMenu(
-                    label="Exportar Resultados",
+                    label="Export Results", # English
                     children=[
-                        dbc.DropdownMenuItem("Exportar como CSV", id="export-csv-button", n_clicks=0),
-                        dbc.DropdownMenuItem("Exportar como JSON", id="export-json-button", n_clicks=0),
+                        dbc.DropdownMenuItem("Export as CSV", id="export-csv-button", n_clicks=0), # English
+                        dbc.DropdownMenuItem("Export as JSON", id="export-json-button", n_clicks=0), # English
                     ],
                     color="light", 
-                    size="md", # Corrected from bs_size to size
-                    className="mb-2 w-100", # Removed sidebar-button here, will be targeted by .dropdown-menu-button .btn
+                    size="md", 
+                    className="mb-2 w-100", 
                     menu_variant="dark",
-                    group=True, # To make it behave like a button group for styling
-                    toggle_class_name="dropdown-menu-button" # Custom class for the toggle
+                    group=True, 
+                    toggle_class_name="dropdown-menu-button" 
                 ),
-                dbc.Button("Botón Vacío 1", id="empty-button-1",  className="mb-2 w-100 sidebar-button", disabled=True),
-                dbc.Button("Botón Vacío 2", id="empty-button-2",  className="mb-3 w-100 sidebar-button", disabled=True),
+                dbc.Button("Empty Button 1", id="empty-button-1",  className="mb-2 w-100 sidebar-button", disabled=True), # English
+                dbc.Button("Empty Button 2", id="empty-button-2",  className="mb-3 w-100 sidebar-button", disabled=True), # English
             ]),
             
             html.Div(id='fiber-legend-section-wrapper', style={'display': 'none', 'flexGrow': 1, 'display':'flex', 'flexDirection':'column', 'minHeight':0}, children=[
-                html.H5("Selected Files", id='fiber-legend-title', style={'color': TEXT_COLOR_LIGHT, 'marginTop': '1rem', 'marginBottom':'0.5rem', 'textAlign':'center'}),
+                html.H5("Selected Files", id='fiber-legend-title', style={'color': TEXT_COLOR_LIGHT, 'marginTop': '1rem', 'marginBottom':'0.5rem', 'textAlign':'center'}), # English
                 html.Div(id='fiber-legend-list', style=fiber_legend_list_style) 
             ]),
             
             dcc.Upload( 
                 id='upload-data',
                 children=dbc.Button(
-                    "Cargar Nuevas Fibras (.wrl)",
+                    "Load New Fibers (.wrl)", # English
                     id='upload-button-styled', 
                     className="w-100 sidebar-button", 
                     style={'paddingTop': '0.75rem', 'paddingBottom': '0.75rem', 'fontSize': '1.1rem', 'marginTop': '1rem'} 
@@ -125,10 +126,8 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
                         ])
                     ]),
                     dbc.Col(md=3, children=[
-                        html.H4("Resultados Numéricos", style={'color': TEXT_COLOR_LIGHT, 'marginTop':'0rem', 'marginBottom':'1rem'}),
-                        html.Div(id='results-output-area', 
-                                 children="Vector Director Promedio: Aún no calculado."
-                        )
+                        html.H4("Numerical Results", style={'color': TEXT_COLOR_LIGHT, 'marginTop':'0rem', 'marginBottom':'1rem'}), # English
+                        html.Div(id='results-output-area', className="results-card-container") 
                     ])
                 ])
             ]
@@ -137,12 +136,69 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
     ])
 ])
 
+def create_results_card(summary_data):
+    """Helper function to create the results card in English."""
+    if not summary_data or not isinstance(summary_data, dict):
+        return dbc.Card(
+            dbc.CardBody("Average Direction Vector: Not yet calculated or data unavailable.", className="text-center"), # English
+            className="mb-3 results-card" 
+        )
+
+    def format_value(value, precision=3, suffix=""):
+        if value is None:
+            return "N/A"
+        try:
+            return f"{float(value):.{precision}f}{suffix}"
+        except (ValueError, TypeError):
+            return str(value) 
+
+    vx = summary_data.get("Average Direction Vector X")
+    vy = summary_data.get("Average Direction Vector Y")
+    vz = summary_data.get("Average Direction Vector Z")
+    vector_str = f"[{format_value(vx)}, {format_value(vy)}, {format_value(vz)}]" if all(v is not None for v in [vx,vy,vz]) else "N/A"
+
+
+    card_content = [
+        dbc.CardHeader("Average Direction Vector", className="results-card-header"), # English
+        dbc.CardBody([
+            dbc.Row([ # Vector components combined
+                dbc.Col("Vector:", width="auto", className="results-label"), # English
+                dbc.Col(vector_str, className="results-value"),
+            ], className="mb-3 align-items-center"),
+
+            html.H6("Angles with Cartesian Axes:", className="card-subtitle"), # English
+            dbc.Row([
+                dbc.Col("X-Axis:", width="auto", className="results-label"), # English
+                dbc.Col(format_value(summary_data.get("Angle X (degrees)"), precision=1, suffix="°"), className="results-value"),
+            ], className="mb-1 align-items-center"),
+            dbc.Row([
+                dbc.Col("Y-Axis:", width="auto", className="results-label"), # English
+                dbc.Col(format_value(summary_data.get("Angle Y (degrees)"), precision=1, suffix="°"), className="results-value"),
+            ], className="mb-1 align-items-center"),
+            dbc.Row([
+                dbc.Col("Z-Axis:", width="auto", className="results-label"), # English
+                dbc.Col(format_value(summary_data.get("Angle Z (degrees)"), precision=1, suffix="°"), className="results-value"),
+            ], className="mb-3 align-items-center"),
+
+            html.H6("Polar Coordinates:", className="card-subtitle"), # English
+            dbc.Row([
+                dbc.Col("r (horizontality):", width="auto", className="results-label"), # English
+                dbc.Col(format_value(summary_data.get("Polar Coordinate r"), precision=2), className="results-value"),
+            ], className="mb-1 align-items-center"),
+            dbc.Row([
+                dbc.Col("θ (azimuthal):", width="auto", className="results-label"), # English
+                dbc.Col(format_value(summary_data.get("Polar Coordinate θ (degrees)"), precision=1, suffix="°"), className="results-value"),
+            ], className="align-items-center"),
+        ], className="results-card-body")
+    ]
+    return dbc.Card(card_content, className="mb-3 results-card")
+
 
 @app.callback(
     [Output('main-3d-plot', 'figure'),
      Output('sphere-plot', 'figure'),
      Output('polar-plot', 'figure'),
-     Output('results-output-area', 'children'),
+     Output('results-output-area', 'children'), 
      Output('message-area', 'children'),
      Output('main-3d-plot-wrapper', 'style'), 
      Output('secondary-plots-wrapper', 'style'),
@@ -159,18 +215,18 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     hidden_legend_section_style = {'display': 'none'}
     visible_legend_section_style = {'flexGrow': 1, 'display':'flex', 'flexDirection':'column', 'minHeight':0, 'marginTop': '1rem', 'marginBottom': '1rem'}
 
-    empty_main_fig = visualization.create_empty_figure("Visualización Espacial de Fibras", height=500)
-    empty_sphere_fig = visualization.create_empty_figure("Esfera de Dirección")
-    empty_polar_fig = visualization.create_empty_figure("Mapa Polar de Direcciones")
-    results_text = "Vector Director Promedio: Aún no calculado."
+    empty_main_fig = visualization.create_empty_figure("Spatial Fiber Visualization", height=500) # English
+    empty_sphere_fig = visualization.create_empty_figure("Overall Direction Sphere") # English
+    empty_polar_fig = visualization.create_empty_figure("Polar Direction Map") # English
+    
+    results_card_content = create_results_card({}) 
     alerts = []
     fiber_legend_list_children = [] 
-    export_data_payload = {"individual_fibers": [], "overall_summary": {}}
-
+    export_data_payload = {"Individual Fibers": [], "Overall Summary": {}} # English Keys
 
     if list_of_contents is None or not list_of_contents:
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
-                results_text, alerts, 
+                results_card_content, alerts, 
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 hidden_legend_section_style, fiber_legend_list_children,
                 export_data_payload)
@@ -180,10 +236,10 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     current_legend_section_style = hidden_legend_section_style 
 
     if len(list_of_contents) > MAX_FILES:
-        error_message = f"Error: Has intentado subir {len(list_of_contents)} archivos. El máximo permitido es {MAX_FILES}."
+        error_message = f"Error: You attempted to upload {len(list_of_contents)} files. The maximum allowed is {MAX_FILES}." # English
         alerts.append(dbc.Alert(error_message, color="danger", dismissable=True))
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
-                results_text, alerts,
+                results_card_content, alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 hidden_legend_section_style, fiber_legend_list_children,
                 export_data_payload)
@@ -193,7 +249,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     
     for i, (content, name) in enumerate(zip(list_of_contents, list_of_names)):
         if name and not name.lower().endswith('.wrl'):
-            msg = f"Archivo '{name}' omitido: no es un archivo .wrl."
+            msg = f"File '{name}' skipped: not a .wrl file." # English
             alerts.append(dbc.Alert(msg, color="warning", dismissable=True, duration=5000))
             print(msg)
             continue
@@ -202,7 +258,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         decoded_content = base64.b64decode(content_string)
 
         if len(decoded_content) > MAX_FILE_SIZE_BYTES:
-            msg = f"Archivo '{name}' omitido: excede el tamaño máximo de {MAX_FILE_SIZE_MB} MB."
+            msg = f"File '{name}' skipped: exceeds maximum size of {MAX_FILE_SIZE_MB} MB." # English
             alerts.append(dbc.Alert(msg, color="warning", dismissable=True, duration=5000))
             print(msg)
             continue
@@ -213,7 +269,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
             with os.fdopen(fd, 'wb') as tmp:
                 tmp.write(decoded_content)
             
-            print(f"Procesando archivo (temporal): {name} -> {temp_file_path}")
+            print(f"Processing temporary file: {name} -> {temp_file_path}") # English
             extracted_segments = file_parser.parse_wrl(temp_file_path) 
 
             if extracted_segments:
@@ -225,36 +281,38 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                         'properties': line_properties
                     })
                 else:
-                    msg = f"Archivo '{name}': parseado pero no se pudieron calcular propiedades."
+                    msg = f"File '{name}': parsed but properties could not be calculated." # English
                     alerts.append(dbc.Alert(msg, color="warning", dismissable=True))
                     print(f"    -> {msg}") 
             else:
-                msg = f"Archivo '{name}': no se pudo parsear o no se encontraron puntos."
+                msg = f"File '{name}': could not be parsed or no points found." # English
                 alerts.append(dbc.Alert(msg, color="danger", dismissable=True))
                 print(f"    -> {msg}") 
         except Exception as e:
-            error_msg = f"Error procesando el archivo '{name}': {str(e)}"
+            error_msg = f"Error processing file '{name}': {str(e)}" # English
             print(error_msg) 
             alerts.append(dbc.Alert(error_msg, color="danger", dismissable=True))
         
     for path in temp_file_paths:
         try: os.remove(path)
-        except OSError as e: print(f"Error eliminando archivo temporal {path}: {e}")
+        except OSError as e: print(f"Error deleting temporary file {path}: {e}")
 
 
     if not fiber_data_list:
         if not any(alert.color == "danger" for alert in alerts): 
-             alerts.append(dbc.Alert("No se pudieron procesar datos válidos de los archivos .wrl seleccionados.", color="info", dismissable=True))
+             alerts.append(dbc.Alert("Could not process valid data from the selected .wrl files.", color="info", dismissable=True)) # English
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
-                results_text, alerts,
+                results_card_content, alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 hidden_legend_section_style, fiber_legend_list_children,
                 export_data_payload)
 
     try:
         plot_outputs = visualization.plot_fibers_for_layout(fiber_data_list)
-        export_data_payload = plot_outputs.get('export_data', {"individual_fibers": [], "overall_summary": {}}) 
+        export_data_payload = plot_outputs.get('export_data', {"Individual Fibers": [], "Overall Summary": {}}) 
         
+        results_card_content = create_results_card(export_data_payload.get("Overall Summary", {}))
+
         if plot_outputs.get('legend_data'):
             current_legend_section_style = visible_legend_section_style
             for item in plot_outputs['legend_data']:
@@ -265,16 +323,16 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 )
         
         return (plot_outputs['main_3d'], plot_outputs['sphere'], plot_outputs['polar'], 
-                plot_outputs['results_text'], alerts,
+                results_card_content, alerts,
                 current_main_wrapper_style, current_secondary_wrapper_style,
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload)
     except Exception as e:
-        plot_error_msg = f"Error generando los gráficos: {str(e)}"
+        plot_error_msg = f"Error generating plots: {str(e)}" # English
         print(plot_error_msg)
         alerts.append(dbc.Alert(plot_error_msg, color="danger", dismissable=True))
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
-                "Error al generar resultados.", alerts,
+                create_results_card({"error": "Error generating results"}), alerts, # English
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 hidden_legend_section_style, fiber_legend_list_children,
                 export_data_payload)
@@ -287,23 +345,24 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     prevent_initial_call=True,
 )
 def func_export_csv(n_clicks, stored_data):
-    if not n_clicks or not stored_data or not stored_data.get("Fibras Individuales"):
+    if not n_clicks or not stored_data or not stored_data.get("Individual Fibers"): # English Key
         print("Preventing CSV export due to no clicks or no data.")
         raise dash.exceptions.PreventUpdate
 
     try:
-        df_individual = pd.DataFrame(stored_data["Fibras Individuales"])
+        df_individual = pd.DataFrame(stored_data["Individual Fibers"]) # English Key
         
         csv_string = df_individual.to_csv(index=False, encoding='utf-8')
         
-        if stored_data.get("Resumen General") and stored_data["Resumen General"]: 
-            csv_string += "\n\nResumen General\n"
-            overall_df = pd.DataFrame([stored_data["Resumen General"]]) 
+        if stored_data.get("Overall Summary") and stored_data["Overall Summary"]: # English Key
+            csv_string += "\n\nOverall Summary\n" # English
+            summary_list = [stored_data["Overall Summary"]] if isinstance(stored_data["Overall Summary"], dict) else stored_data["Overall Summary"]
+            overall_df = pd.DataFrame(summary_list) 
             csv_string += overall_df.to_csv(index=False, encoding='utf-8')
         else:
-            csv_string += "\n\nResumen General\nNo hay datos de resumen general disponibles.\n"
+            csv_string += "\n\nOverall Summary\nNo overall summary data available.\n" # English
 
-        return dict(content=csv_string, filename="resultados_analisis_fibras.csv", type="text/csv", base64=False)
+        return dict(content=csv_string, filename="fiber_analysis_results.csv", type="text/csv", base64=False) # English
     except Exception as e:
         print(f"Error during CSV export: {e}")
         raise dash.exceptions.PreventUpdate
@@ -336,7 +395,7 @@ def func_export_json(n_clicks, stored_data):
 
         cleaned_data = convert_numpy_types(stored_data)
         content = json.dumps(cleaned_data, indent=4, ensure_ascii=False)
-        return dict(content=content, filename="resultados_analisis_fibras.json", type="application/json", base64=False)
+        return dict(content=content, filename="fiber_analysis_results.json", type="application/json", base64=False) # English
     except Exception as e:
         print(f"Error during JSON export: {e}")
         raise dash.exceptions.PreventUpdate
