@@ -6,18 +6,29 @@ body {
 }
 
 /* Sidebar button styling */
-.sidebar-button {
+.sidebar-button, .dropdown-menu-button .btn { /* Apply to DropdownMenu's button part too */
   background-color: white !important;
   color: #1E1E1E !important; 
   border: 1px solid #555 !important; 
   transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out; 
+  text-align: center !important; /* Ensure text is centered */
+  display: block !important; /* Ensure it takes full width if w-100 is used */
+  width: 100%; /* Explicitly set width to 100% */
 }
 
-.sidebar-button:hover {
+.sidebar-button:hover, .dropdown-menu-button .btn:hover {
   background-color: #007bff !important; 
   color: white !important;
   border-color: #0056b3 !important;
 }
+
+/* Specific styling for the DropdownMenu toggle button if needed */
+.dropdown-menu-button > .btn { /* Targets the actual button within DropdownMenu */
+    padding-top: 0.5rem !important; /* Match other buttons if bs_size="md" is not enough */
+    padding-bottom: 0.5rem !important;
+    font-size: 1rem !important; /* Match other buttons */
+}
+
 
 /* Style for the results output area */
 #results-output-area {
@@ -35,16 +46,15 @@ body {
 
 /* Style for the fiber legend list container */
 #fiber-legend-list {
-    overflow-y: auto; /* For vertical scroll of the list */
-    overflow-x: auto; /* For horizontal scroll of the entire block */
+    overflow-y: auto; 
+    overflow-x: auto; 
     scrollbar-width: thin; 
     scrollbar-color: #555 #1E1E1E; 
-    /* padding-right: 5px; Add some padding if scrollbar overlaps content */
 }
 
 #fiber-legend-list::-webkit-scrollbar { 
     width: 8px;
-    height: 8px; /* Thickness for both vertical and horizontal scrollbars */
+    height: 8px; 
 }
 
 #fiber-legend-list::-webkit-scrollbar-track {
@@ -65,16 +75,15 @@ body {
     border-bottom: 1px dotted #444; 
     color: #adb5bd; 
     font-size: 0.85rem;
-    /* overflow-x: auto; REMOVED - scroll is now on #fiber-legend-list */
 }
 .fiber-legend-item-row:last-child {
     border-bottom: none; 
 }
 
 .fiber-legend-filename {
-    white-space: nowrap; /* Crucial: prevents the filename from wrapping */
-    display: block; /* Ensures it takes up block space for nowrap to work effectively with potential parent width */
-    /* padding-right: 5px; Optional: if text gets too close to the container's edge */
+    white-space: nowrap; 
+    display: block; 
+    padding-right: 5px; 
 }
 
 

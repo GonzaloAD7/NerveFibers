@@ -7,6 +7,9 @@ import io
 import os
 import tempfile
 import plotly.graph_objects as go
+import pandas as pd # For CSV export
+import json # For JSON export
+import numpy as np # For numpy type conversion in JSON export
 
 import file_parser 
 import analysis
@@ -48,7 +51,8 @@ content_style = {
 }
 
 fiber_legend_list_style = {
-    'overflowY': 'auto', # For vertical scroll of the list
+    'overflowY': 'auto', 
+    'overflowX': 'auto', 
     'padding': '0.5rem',
     'border': f'1px solid {TEXT_COLOR_LIGHT}20', 
     'borderRadius': '5px',
@@ -57,11 +61,27 @@ fiber_legend_list_style = {
 
 
 app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeight': '100vh'}, children=[
+    dcc.Store(id='export-data-store'), 
+    dcc.Download(id='download-csv'),
+    dcc.Download(id='download-json'),
     html.Div( # Sidebar
         [
             html.Div([ # Top section of sidebar
                 html.H2("Nerve Fibers Direction Analyzer", className="display-6", style={'color': TEXT_COLOR_LIGHT, 'textAlign':'center', 'marginBottom':'2rem'}),
-                dbc.Button("Exportar Resultados", id="export-button", className="mb-2 w-100 sidebar-button", disabled=True),
+                
+                dbc.DropdownMenu(
+                    label="Exportar Resultados",
+                    children=[
+                        dbc.DropdownMenuItem("Exportar como CSV", id="export-csv-button", n_clicks=0),
+                        dbc.DropdownMenuItem("Exportar como JSON", id="export-json-button", n_clicks=0),
+                    ],
+                    color="light", 
+                    size="md", # Corrected from bs_size to size
+                    className="mb-2 w-100", # Removed sidebar-button here, will be targeted by .dropdown-menu-button .btn
+                    menu_variant="dark",
+                    group=True, # To make it behave like a button group for styling
+                    toggle_class_name="dropdown-menu-button" # Custom class for the toggle
+                ),
                 dbc.Button("Botón Vacío 1", id="empty-button-1",  className="mb-2 w-100 sidebar-button", disabled=True),
                 dbc.Button("Botón Vacío 2", id="empty-button-2",  className="mb-3 w-100 sidebar-button", disabled=True),
             ]),
@@ -71,7 +91,7 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
                 html.Div(id='fiber-legend-list', style=fiber_legend_list_style) 
             ]),
             
-            dcc.Upload( # Bottom section of sidebar
+            dcc.Upload( 
                 id='upload-data',
                 children=dbc.Button(
                     "Cargar Nuevas Fibras (.wrl)",
@@ -127,7 +147,8 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
      Output('main-3d-plot-wrapper', 'style'), 
      Output('secondary-plots-wrapper', 'style'),
      Output('fiber-legend-section-wrapper', 'style'), 
-     Output('fiber-legend-list', 'children')      
+     Output('fiber-legend-list', 'children'),
+     Output('export-data-store', 'data') 
      ],
     [Input('upload-data', 'contents')],
     [State('upload-data', 'filename')]
@@ -138,20 +159,21 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     hidden_legend_section_style = {'display': 'none'}
     visible_legend_section_style = {'flexGrow': 1, 'display':'flex', 'flexDirection':'column', 'minHeight':0, 'marginTop': '1rem', 'marginBottom': '1rem'}
 
-
     empty_main_fig = visualization.create_empty_figure("Visualización Espacial de Fibras", height=500)
     empty_sphere_fig = visualization.create_empty_figure("Esfera de Dirección")
     empty_polar_fig = visualization.create_empty_figure("Mapa Polar de Direcciones")
     results_text = "Vector Director Promedio: Aún no calculado."
     alerts = []
     fiber_legend_list_children = [] 
+    export_data_payload = {"individual_fibers": [], "overall_summary": {}}
 
 
     if list_of_contents is None or not list_of_contents:
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
                 results_text, alerts, 
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                hidden_legend_section_style, fiber_legend_list_children)
+                hidden_legend_section_style, fiber_legend_list_children,
+                export_data_payload)
 
     current_main_wrapper_style = visible_graph_wrapper_style
     current_secondary_wrapper_style = visible_graph_wrapper_style
@@ -163,7 +185,8 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
                 results_text, alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                hidden_legend_section_style, fiber_legend_list_children)
+                hidden_legend_section_style, fiber_legend_list_children,
+                export_data_payload)
 
     fiber_data_list = []
     temp_file_paths = [] 
@@ -225,25 +248,27 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
                 results_text, alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                hidden_legend_section_style, fiber_legend_list_children)
+                hidden_legend_section_style, fiber_legend_list_children,
+                export_data_payload)
 
     try:
         plot_outputs = visualization.plot_fibers_for_layout(fiber_data_list)
+        export_data_payload = plot_outputs.get('export_data', {"individual_fibers": [], "overall_summary": {}}) 
         
         if plot_outputs.get('legend_data'):
             current_legend_section_style = visible_legend_section_style
             for item in plot_outputs['legend_data']:
-                # Removed the bullet point span
                 fiber_legend_list_children.append(
                     html.Div([
-                        html.Span(item['filename'], className="fiber-legend-filename") # Only the filename
+                        html.Span(item['filename'], className="fiber-legend-filename")
                     ], className="fiber-legend-item-row")
                 )
         
         return (plot_outputs['main_3d'], plot_outputs['sphere'], plot_outputs['polar'], 
                 plot_outputs['results_text'], alerts,
                 current_main_wrapper_style, current_secondary_wrapper_style,
-                current_legend_section_style, fiber_legend_list_children)
+                current_legend_section_style, fiber_legend_list_children,
+                export_data_payload)
     except Exception as e:
         plot_error_msg = f"Error generando los gráficos: {str(e)}"
         print(plot_error_msg)
@@ -251,7 +276,71 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
                 "Error al generar resultados.", alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                hidden_legend_section_style, fiber_legend_list_children)
+                hidden_legend_section_style, fiber_legend_list_children,
+                export_data_payload)
+
+# --- Callbacks for Exporting Data ---
+@app.callback(
+    Output("download-csv", "data"),
+    Input("export-csv-button", "n_clicks"),
+    State("export-data-store", "data"),
+    prevent_initial_call=True,
+)
+def func_export_csv(n_clicks, stored_data):
+    if not n_clicks or not stored_data or not stored_data.get("Fibras Individuales"):
+        print("Preventing CSV export due to no clicks or no data.")
+        raise dash.exceptions.PreventUpdate
+
+    try:
+        df_individual = pd.DataFrame(stored_data["Fibras Individuales"])
+        
+        csv_string = df_individual.to_csv(index=False, encoding='utf-8')
+        
+        if stored_data.get("Resumen General") and stored_data["Resumen General"]: 
+            csv_string += "\n\nResumen General\n"
+            overall_df = pd.DataFrame([stored_data["Resumen General"]]) 
+            csv_string += overall_df.to_csv(index=False, encoding='utf-8')
+        else:
+            csv_string += "\n\nResumen General\nNo hay datos de resumen general disponibles.\n"
+
+        return dict(content=csv_string, filename="resultados_analisis_fibras.csv", type="text/csv", base64=False)
+    except Exception as e:
+        print(f"Error during CSV export: {e}")
+        raise dash.exceptions.PreventUpdate
+
+
+@app.callback(
+    Output("download-json", "data"),
+    Input("export-json-button", "n_clicks"),
+    State("export-data-store", "data"),
+    prevent_initial_call=True,
+)
+def func_export_json(n_clicks, stored_data):
+    if not n_clicks or not stored_data:
+        print("Preventing JSON export due to no clicks or no data.")
+        raise dash.exceptions.PreventUpdate
+    
+    try:
+        def convert_numpy_types(obj):
+            if isinstance(obj, np.integer):
+                return int(obj)
+            elif isinstance(obj, np.floating):
+                return float(obj)
+            elif isinstance(obj, np.ndarray):
+                return obj.tolist()
+            elif isinstance(obj, dict):
+                return {k: convert_numpy_types(v) for k, v in obj.items()}
+            elif isinstance(obj, list):
+                return [convert_numpy_types(i) for i in obj]
+            return obj
+
+        cleaned_data = convert_numpy_types(stored_data)
+        content = json.dumps(cleaned_data, indent=4, ensure_ascii=False)
+        return dict(content=content, filename="resultados_analisis_fibras.json", type="application/json", base64=False)
+    except Exception as e:
+        print(f"Error during JSON export: {e}")
+        raise dash.exceptions.PreventUpdate
+
 
 if __name__ == '__main__':
     app.run(debug=True, port=8050)
