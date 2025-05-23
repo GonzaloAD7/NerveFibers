@@ -335,7 +335,7 @@ def plot_fibers_for_layout(fiber_data_list):
             yaxis=dict(range=[-1.2, 1.2], title_font_color=font_color_on_light_plot, tickfont_color=font_color_on_light_plot, gridcolor='lightgrey', zerolinecolor='grey'), 
             zaxis=dict(range=[-1.2, 1.2], title_font_color=font_color_on_light_plot, tickfont_color=font_color_on_light_plot, gridcolor='lightgrey', zerolinecolor='grey')
         ),
-        margin=dict(l=25, r=25, b=25, t=50, pad=4), # Increased margins
+        margin=dict(l=30, r=30, b=30, t=50, pad=5), # Increased margins slightly more
         showlegend=True, 
         legend=dict(bgcolor='rgba(50,50,50,0.8)', bordercolor=font_color_on_dark_paper, font_color=font_color_on_dark_paper, y=0.05, x=0.95, xanchor='right', yanchor='bottom'), 
         **common_layout_args_others
@@ -344,12 +344,21 @@ def plot_fibers_for_layout(fiber_data_list):
         title="Polar Direction Map", 
         polar=dict(
             bgcolor=light_polar_plot_color, 
-            radialaxis=dict(visible=True, range=[0, 1], tickvals=[0, 0.5, 1], ticktext=['Vertical (Z+)', '45° Inclination', 'Horizontal'], linecolor=font_color_on_light_plot, gridcolor='darkgrey', tickfont_color=font_color_on_light_plot, tickangle=0 ), 
+            radialaxis=dict(visible=True, range=[0, 1], tickvals=[0, 0.5, 1], ticktext=['Vertical (Z+)', '45°', 'Horizontal'], linecolor=font_color_on_light_plot, gridcolor='darkgrey', tickfont_color=font_color_on_light_plot, tickangle=0 ), 
             angularaxis=dict(visible=True, direction="clockwise", period=360, rotation=90, tickmode="array", tickvals=[0,45,90,135,180,225,270,315], ticktext=["0°(Y+)","45°","90°(X+)","135°","180°(Y-)","225°","270°(X-)","315°"], linecolor=font_color_on_light_plot, gridcolor='darkgrey', tickfont_color=font_color_on_dark_paper )
         ),
-        margin=dict(l=40, r=40, b=40, t=60, pad=4), # Increased margins significantly for polar
+        margin=dict(l=45, r=45, b=45, t=60, pad=5), # Further increased margins for polar
         showlegend=True, 
-        legend=dict(bgcolor='rgba(50,50,50,0.8)', bordercolor=font_color_on_dark_paper, font_color=font_color_on_dark_paper, y=0.05, x=0.95, xanchor='right', yanchor='bottom'),
+        legend=dict(
+            bgcolor='rgba(50,50,50,0.8)', 
+            bordercolor=font_color_on_dark_paper, 
+            font_color=font_color_on_dark_paper, 
+            y=0, x=1, # Positioned at the very bottom-right corner of the plot area
+            xanchor='right', 
+            yanchor='bottom',
+            itemclick=False, # Disable hiding traces by clicking legend items
+            itemdoubleclick=False
+        ),
         **common_layout_args_others
     )
     
