@@ -315,7 +315,7 @@ def plot_fibers_for_layout(fiber_data_list):
             buttons=main_fig_update_buttons, direction="down",
             pad={"r": 10, "t": 10}, showactive=True, active=0,
             x=0.05, xanchor="left", y=0.95, yanchor="top", 
-            bgcolor="rgba(50,50,50,0.8)", bordercolor=font_color_on_dark_paper, font=dict(color=font_color_on_dark_paper) 
+            bgcolor="rgba(90,90,90,0.3)", bordercolor='black', font=dict(color='black') 
         )],
         annotations=[dict( 
             text="", name="info_annotation_main", align='left',

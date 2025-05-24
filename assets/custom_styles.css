@@ -5,6 +5,19 @@ body {
   margin: 0; 
 }
 
+/* Main title in the sidebar */
+.main-title { 
+  color: #FFFFFF;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #444; 
+  font-size: 1.8rem; 
+  font-weight: 300; 
+  letter-spacing: 0.5px; 
+}
+
+
 /* Sidebar button styling */
 .sidebar-button, .dropdown-menu-button .btn { 
   background-color: white !important;
@@ -31,22 +44,20 @@ body {
 
 /* Style for the results output area (now a card container) */
 .results-card-container {
-    /* Container can be mostly transparent or match page background */
-    /* The card itself will have the sidebar background color */
-    height: calc(95vh - 4rem); /* Match previous min-height for consistency */
-    overflow-y: auto; /* Allow scrolling if card content is too tall */
-    padding-top: 0.1rem; /* Small padding if needed */
+    height: calc(95vh - 4rem); 
+    overflow-y: auto; 
+    padding-top: 0.1rem; 
 }
 
 .results-card {
-    background-color: #1E1E1E !important; /* Same as sidebar */
+    background-color: #1E1E1E !important; 
     color: #FFFFFF !important;
     border: 1px solid #444 !important;
     font-size: 0.9rem;
 }
 
 .results-card .card-header {
-    background-color: #2a2a2a !important; /* Slightly different header */
+    background-color: #2a2a2a !important; 
     color: #FFFFFF !important;
     font-weight: bold;
     text-align: center;
@@ -58,7 +69,7 @@ body {
 }
 
 .results-card .card-subtitle {
-    color: #adb5bd !important; /* Muted color for subtitles */
+    color: #adb5bd !important; 
     margin-top: 0.5rem;
     margin-bottom: 0.3rem;
     font-size: 0.95rem;
@@ -66,20 +77,20 @@ body {
     padding-bottom: 0.2rem;
 }
 .results-card .card-subtitle:first-of-type {
-    margin-top: 0; /* No top margin for the first subtitle */
+    margin-top: 0; 
 }
 
 
 .results-label {
-    font-weight: 500; /* Slightly bolder labels */
-    color: #cccccc; /* Lighter grey for labels */
-    padding-right: 0.3rem !important; /* Ensure space between label and value */
+    font-weight: 500; 
+    color: #cccccc; 
+    padding-right: 0.3rem !important; 
     text-align: right;
 }
 
 .results-value {
     font-family: "Courier New", Courier, monospace;
-    color: #FFFFFF; /* White for values */
+    color: #FFFFFF; 
     text-align: left;
 }
 
@@ -155,3 +166,32 @@ body {
 .js-plotly-plot .plotly .ytick text,
 .js-plotly-plot .plotly .ztick text { fill: #000000 !important; stroke: none !important; }
 .js-plotly-plot .plotly .angularaxis-tick text { fill: #FFFFFF !important; stroke: none !important;}
+
+/* Style for Plotly updatemenu (dropdown) items */
+
+/* This targets the button that opens the dropdown */
+.plotly .updatemenu-button-container .updatemenu-button > rect {
+    fill: rgba(50, 50, 50, 0.8) !important; /* Background of the main dropdown button */
+}
+.plotly .updatemenu-button-container .updatemenu-button > text {
+    fill: white !important; /* Text of the main dropdown button */
+}
+
+/* This targets the items when the list is open */
+.plotly .updatemenulayer g.updatemenu-button > rect { 
+    fill: rgba(50, 50, 50, 0.8) !important; /* Default background for items in the list */
+}
+.plotly .updatemenulayer g.updatemenu-button > text { 
+    fill: white !important; /* Default text color for items in the list */
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-size: 12px; 
+}
+
+/* Hover state for Plotly updatemenu items in the list */
+.plotly .updatemenulayer g.updatemenu-button:hover > rect { 
+    fill: rgba(85, 85, 85, 0.95) !important; /* Slightly lighter dark grey on hover */
+}
+.plotly .updatemenulayer g.updatemenu-button:hover > text { 
+    fill: white !important; /* Text remains white on hover */
+}
+
