@@ -28,7 +28,7 @@ SIDEBAR_BACKGROUND_COLOR = '#1E1E1E'
 TEXT_COLOR_LIGHT = '#FFFFFF' 
 TEXT_COLOR_MUTED = '#adb5bd'
 LOADING_SPINNER_COLOR = '#007BFF' 
-TITLE_BORDER_COLOR = '#444' # A bit lighter than sidebar for subtle contrast
+TITLE_BORDER_COLOR = '#444'
 
 sidebar_style = {
     "position": "fixed",
@@ -60,7 +60,7 @@ fiber_legend_list_style = {
     'padding': '0.5rem',
     'border': f'1px solid {TEXT_COLOR_LIGHT}20', 
     'borderRadius': '5px',
-    'maxHeight': 'calc(100vh - 32rem)' 
+    'maxHeight': 'calc(100vh - 25rem)' 
 }
 
 loading_component_style = {
@@ -70,14 +70,13 @@ loading_component_style = {
     'position': 'relative' 
 }
 
-# Style for the main title in the sidebar
 main_title_style = {
     'color': TEXT_COLOR_LIGHT,
     'textAlign': 'center',
-    'marginBottom': '1.5rem', # Space below title
-    'paddingBottom': '1rem', # Space between text and border
-    'borderBottom': f'1px solid {TITLE_BORDER_COLOR}', # Subtle border line
-    'fontSize': '1.75rem' # Slightly adjust size if display-6 is too big/small
+    'marginBottom': '1.5rem', 
+    'paddingBottom': '1rem', 
+    'borderBottom': f'1px solid {TITLE_BORDER_COLOR}', 
+    'fontSize': '1.75rem' 
 }
 
 
@@ -87,44 +86,47 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
     dcc.Download(id='download-json'),
     html.Div( # Sidebar
         [
-            html.Div([ # Top section of sidebar
-                html.H2("Nerve Fibers Direction Analyzer", 
-                        className="display-6", # Keeps Bootstrap responsive sizing
-                        style=main_title_style), # Apply new styles
-                
-                dbc.DropdownMenu(
-                    label="Export Results", 
-                    children=[
-                        dbc.DropdownMenuItem("Export as CSV", id="export-csv-button", n_clicks=0), 
-                        dbc.DropdownMenuItem("Export as JSON", id="export-json-button", n_clicks=0), 
-                    ],
-                    color="light", 
-                    size="md", 
-                    className="mb-2 w-100", 
-                    menu_variant="dark",
-                    group=True, 
-                    toggle_class_name="dropdown-menu-button" 
-                ),
-                dbc.Button("Empty Button 1", id="empty-button-1",  className="mb-2 w-100 sidebar-button", disabled=True), 
-                dbc.Button("Empty Button 2", id="empty-button-2",  className="mb-3 w-100 sidebar-button", disabled=True), 
-            ]),
+            # Section 1: Title
+            html.H2("Nerve Fibers Direction Analyzer", 
+                    className="display-6", 
+                    style=main_title_style), 
             
-            html.Div(id='fiber-legend-section-wrapper', style={'display': 'none', 'flexGrow': 1, 'display':'flex', 'flexDirection':'column', 'minHeight':0}, children=[
-                html.H5("Selected Files", id='fiber-legend-title', style={'color': TEXT_COLOR_LIGHT, 'marginTop': '1rem', 'marginBottom':'0.5rem', 'textAlign':'center'}), 
-                html.Div(id='fiber-legend-list', style=fiber_legend_list_style) 
-            ]),
-            
+            # Section 2: Load Button
             dcc.Upload( 
                 id='upload-data',
                 children=dbc.Button(
                     "Load New Fibers (.wrl)", 
                     id='upload-button-styled', 
-                    className="w-100 sidebar-button", 
-                    style={'paddingTop': '0.75rem', 'paddingBottom': '0.75rem', 'fontSize': '1.1rem', 'marginTop': '1rem'} 
+                    className="w-100 sidebar-button mb-2", 
+                    style={'paddingTop': '0.75rem', 'paddingBottom': '0.75rem', 'fontSize': '1.1rem'} 
                 ),
                 multiple=True,
-                style={'textAlign': 'center', 'marginTop': 'auto'} 
-            )
+                style={'textAlign': 'center'} 
+            ),
+
+            # Section 3: Export Button
+            dbc.DropdownMenu(
+                label="Export Results", 
+                children=[
+                    dbc.DropdownMenuItem("Export as CSV", id="export-csv-button", n_clicks=0), 
+                    dbc.DropdownMenuItem("Export as JSON", id="export-json-button", n_clicks=0), 
+                ],
+                color="light", 
+                size="md", 
+                className="w-100 sidebar-button mt-2 mb-3", # Added mt-2 for top margin
+                menu_variant="dark",
+                group=True, 
+                toggle_class_name="dropdown-menu-button" 
+            ),
+            
+            # Section 4: Legend Area (this will take the remaining space)
+            html.Div(id='fiber-legend-section-wrapper', 
+                     style={'display': 'none', 'flexGrow': 1, 'display':'flex', 'flexDirection':'column', 'minHeight':0},
+                     children=[
+                html.H5("Selected Files", id='fiber-legend-title', style={'color': TEXT_COLOR_LIGHT, 'marginTop': '0rem', 'marginBottom':'0.5rem', 'textAlign':'center'}), 
+                html.Div(id='fiber-legend-list', style=fiber_legend_list_style) 
+            ]),
+            
         ],
         style=sidebar_style,
     ),
@@ -235,7 +237,16 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     initial_graph_wrapper_style = {'display': 'none'}
     visible_graph_wrapper_style = {'display': 'block'} 
     hidden_legend_section_style = {'display': 'none'}
-    visible_legend_section_style = {'flexGrow': 1, 'display':'flex', 'flexDirection':'column', 'minHeight':0, 'marginTop': '1rem', 'marginBottom': '1rem'}
+    # This style makes the legend section visible and allows it to grow
+    visible_legend_section_style = {
+        'display': 'flex', 
+        'flexDirection': 'column', 
+        'flexGrow': 1, 
+        'minHeight': '100px', 
+        'marginTop': '0rem', 
+        'marginBottom': '1rem'
+    }
+    
     hidden_numerical_results_style = {'display': 'none'}
     visible_numerical_results_style = {'display': 'block', 'height': '100%'} 
 
@@ -255,7 +266,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
                 None, alerts, 
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                hidden_legend_section_style, fiber_legend_list_children,
+                hidden_legend_section_style, fiber_legend_list_children, 
                 export_data_payload,
                 hidden_numerical_results_style)
 
@@ -282,7 +293,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
             alerts.append(dbc.Alert(msg, color="warning", dismissable=True, duration=5000))
             print(msg)
             continue
-
+        
         content_type, content_string = content.split(',')
         decoded_content = base64.b64decode(content_string)
 
@@ -351,14 +362,17 @@ def update_graphs_and_results(list_of_contents, list_of_names):
              current_numerical_results_style = hidden_numerical_results_style
 
 
-        if plot_outputs.get('legend_data'):
-            current_legend_section_style = visible_legend_section_style
+        if plot_outputs.get('legend_data') and len(plot_outputs['legend_data']) > 0: 
+            current_legend_section_style = visible_legend_section_style 
             for item in plot_outputs['legend_data']:
                 fiber_legend_list_children.append(
                     html.Div([
                         html.Span(item['filename'], className="fiber-legend-filename")
                     ], className="fiber-legend-item-row")
                 )
+        else: 
+            current_legend_section_style = hidden_legend_section_style
+            fiber_legend_list_children = [] 
         
         return (plot_outputs['main_3d'], plot_outputs['sphere'], plot_outputs['polar'], 
                 results_card_content, alerts,
