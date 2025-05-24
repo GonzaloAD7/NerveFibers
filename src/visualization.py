@@ -353,7 +353,7 @@ def plot_fibers_for_layout(fiber_data_list):
             bgcolor='rgba(50,50,50,0.8)', 
             bordercolor=font_color_on_dark_paper, 
             font_color=font_color_on_dark_paper, 
-            y=0, x=1, # Positioned at the very bottom-right corner of the plot area
+            y=-0.2, x=1.2, # Positioned at the very bottom-right corner of the plot area
             xanchor='right', 
             yanchor='bottom',
             itemclick=False, # Disable hiding traces by clicking legend items
