@@ -24,7 +24,7 @@ MAX_FILES = 1000
 MAX_FILE_SIZE_MB = 5
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 
-app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])
+app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP], title="NerveFibers")
 server = app.server
 
 PAGE_BACKGROUND_COLOR = '#121212'
