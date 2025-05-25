@@ -90,18 +90,46 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
             html.H2("Nerve Fibers Direction Analyzer", 
                     className="display-6", 
                     style=main_title_style), 
-            
-            # Section 2: Load Button
-            dcc.Upload( 
+                 
+            # Section 2: Load Button / Drag and Drop Area
+            dcc.Upload(
                 id='upload-data',
-                children=dbc.Button(
-                    "Load New Fibers (.wrl)", 
-                    id='upload-button-styled', 
-                    className="w-100 sidebar-button mb-2", 
-                    style={'paddingTop': '0.75rem', 'paddingBottom': '0.75rem', 'fontSize': '1.1rem'} 
-                ),
+                children=html.Div([
+                    html.Div('Drag and Drop .wrl files here', style={'marginBottom': '5px'}),
+                    html.Div('or', style={'marginBottom': '5px'}),
+                    dbc.Button(
+                        "Click to Select Files",
+                        id='upload-button-styled',
+                        className="sidebar-button", # Removed w-100 if text above guides width
+                        # Adjusted style for the button
+                        style={'fontSize': '1rem', 'padding': '0.5rem 2.2rem', 'marginTop': '5px'}
+                    )
+                ]),
                 multiple=True,
-                style={'textAlign': 'center'} 
+                style={ # Style for the dcc.Upload component itself (the drop zone)
+                    'width': '100%', # Take full width of its container in the sidebar
+                    'height': '150px', # Adjusted height for better visual
+                    'lineHeight': 'normal', # Use 'normal' or adjust specific elements
+                    'borderWidth': '2px',
+                    'borderStyle': 'dashed',
+                    'borderRadius': '5px',
+                    'borderColor': TEXT_COLOR_MUTED, # Use existing theme color
+                    'textAlign': 'center',
+                    'padding': '20px 10px', # Inner padding (top/bottom, left/right)
+                    'marginBottom': '1rem', # Space below the upload component
+                    'color': TEXT_COLOR_LIGHT, # Text color for "Drag and Drop..."
+                    'backgroundColor': SIDEBAR_BACKGROUND_COLOR, # Match sidebar
+                    'display': 'flex', # Using flex to center content
+                    'flexDirection': 'column', # Stack children vertically
+                    'alignItems': 'center', # Center children horizontally
+                    'justifyContent': 'center', # Center children vertically
+                    'cursor': 'pointer' # Indicate it's interactive
+                },
+                # To add hover effects, you could add a className and define styles
+                # in an external CSS file in your 'assets' folder. For example:
+                # className='upload-dropzone',
+                # Then in assets/custom.css:
+                # .upload-dropzone:hover { border-color: #007BFF !important; background-color: #2a2a2a !important; }
             ),
 
             # Section 3: Export Button
