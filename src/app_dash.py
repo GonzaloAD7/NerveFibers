@@ -263,10 +263,24 @@ def update_graphs_and_results(list_of_contents, list_of_names):
 
 
     if list_of_contents is None or not list_of_contents:
-        return (empty_main_fig, empty_sphere_fig, empty_polar_fig, 
-                None, alerts, 
+        alerts.append(dbc.Alert(
+            "Drag and drop or select .wrl files to start.",
+            color="info",
+            dismissable=True,
+            duration=8000,
+            style={
+                'position': 'fixed',
+                'top': '20px',      # Adjust as needed for spacing from the top
+                'left': '23rem',    # (sidebar width 20rem + content margin-left 2rem + content padding-left 1rem)
+                'right': '3rem',    # (content margin-right 2rem + content padding-right 1rem)
+                'zIndex': 1050,     # Ensure it's above other content
+                'width': 'auto'     # Let left/right define width
+            }
+        ))
+        return (empty_main_fig, empty_sphere_fig, empty_polar_fig,
+                None, alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
-                hidden_legend_section_style, fiber_legend_list_children, 
+                hidden_legend_section_style, fiber_legend_list_children,
                 export_data_payload,
                 hidden_numerical_results_style)
 
