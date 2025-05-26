@@ -37,7 +37,7 @@ PAGE_BACKGROUND_COLOR = '#121212'
 SIDEBAR_BACKGROUND_COLOR = '#1E1E1E'
 TEXT_COLOR_LIGHT = '#FFFFFF'
 TEXT_COLOR_MUTED = '#adb5bd'
-LOADING_SPINNER_COLOR = '#007BFF' # Azul vibrante para acentos
+LOADING_SPINNER_COLOR = '#007BFF' 
 TITLE_BORDER_COLOR = '#444'
 
 sidebar_style = {
@@ -96,13 +96,19 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
                 },
             ),
             dbc.DropdownMenu(
+                id='export-dropdown-menu', # NUEVO ID AÑADIDO
                 label="Export Results",
                 children=[
                     dbc.DropdownMenuItem("Export as CSV", id="export-csv-button", n_clicks=0),
                     dbc.DropdownMenuItem("Export as JSON", id="export-json-button", n_clicks=0),
                 ],
-                color="light", size="md", className="w-100 sidebar-button mt-2 mb-3",
-                menu_variant="dark", group=True, toggle_class_name="dropdown-menu-button"
+                color="light", 
+                size="md", 
+                className="w-100 sidebar-button mt-2 mb-3",
+                menu_variant="dark", 
+                group=True, 
+                toggle_class_name="dropdown-menu-button",
+                disabled=True # NUEVO: Deshabilitado por defecto
             ),
             html.Div(id='fiber-legend-section-wrapper', style={'display': 'none', 'margin-top': '1rem'}, children=[ 
                 html.H5("Selected Fibres", id='fiber-legend-title', style={'color': TEXT_COLOR_LIGHT, 'marginTop': '2rem', 'marginBottom':'0.5rem', 'textAlign':'center'}),
@@ -143,8 +149,7 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
     ])
 ])
 
-# --- create_results_card ---
-# ESTA ES LA ÚNICA FUNCIÓN MODIFICADA EN ESTE CAMBIO
+# --- create_results_card (sin cambios) ---
 def create_results_card(summary_data):
     if not summary_data or not isinstance(summary_data, dict) or not any(summary_data.values()):
         return None
@@ -157,7 +162,6 @@ def create_results_card(summary_data):
     vz = summary_data.get("Average Direction Vector Z")
     vector_str = f"[{format_value(vx)}, {format_value(vy)}, {format_value(vz)}]" if all(v is not None for v in [vx,vy,vz]) else "N/A"
     
-    # Estilo para el CardHeader
     card_header_style = {
         'backgroundColor': '#2c3e50',  # Un azul/gris oscuro y moderno
         'color': TEXT_COLOR_LIGHT,      # Texto blanco para contraste
@@ -169,7 +173,7 @@ def create_results_card(summary_data):
 
     card_content = [
         dbc.CardHeader(
-            html.H5("Average Direction", className="m-0"), # Usar H5 y quitar margen inferior
+            html.H5("Average Direction", className="m-0"), 
             style=card_header_style
         ),
         dbc.CardBody([
@@ -181,8 +185,8 @@ def create_results_card(summary_data):
             html.H6("Polar Coordinates:", className="card-subtitle"),
             dbc.Row([dbc.Col("r (horizontality):", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Polar Coordinate r"), precision=2), className="results-value")], className="mb-1 align-items-center"),
             dbc.Row([dbc.Col("θ (azimuthal):", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Polar Coordinate θ (degrees)"), precision=1, suffix="°"), className="results-value")], className="align-items-center"),
-        ], className="results-card-body")] # La clase results-card-body puede tener estilos CSS si los tienes
-    return dbc.Card(card_content, className="mb-3 results-card") # La clase results-card puede tener estilos CSS si los tienes
+        ], className="results-card-body")] 
+    return dbc.Card(card_content, className="mb-3 results-card") 
 
 # --- Callback Principal para Cargar Datos y Generar Leyenda ---
 @app.callback(
@@ -200,7 +204,8 @@ def create_results_card(summary_data):
      Output('visibility-store', 'data'),
      Output('legend-details-store', 'data'), 
      Output('select-all-btn', 'disabled'), 
-     Output('deselect-all-btn', 'disabled') 
+     Output('deselect-all-btn', 'disabled'),
+     Output('export-dropdown-menu', 'disabled') # NUEVO OUTPUT
      ],
     [Input('upload-data', 'contents')],
     [State('upload-data', 'filename')]
@@ -229,6 +234,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     export_data_payload = {"Individual Fibers": [], "Overall Summary": {}}
     current_numerical_results_style = hidden_numerical_results_style
     select_deselect_buttons_disabled = True 
+    export_button_disabled = True # NUEVO: Por defecto, deshabilitado
 
     if list_of_contents is None or not list_of_contents:
         alerts.append(dbc.Alert(
@@ -239,7 +245,8 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, hidden_numerical_results_style, initial_visibility_state.copy(),
                 legend_details_data, 
-                select_deselect_buttons_disabled, select_deselect_buttons_disabled)
+                select_deselect_buttons_disabled, select_deselect_buttons_disabled,
+                export_button_disabled) # Devolver estado del botón de exportar
 
     if len(list_of_contents) > MAX_FILES:
         error_message = f"Error: You attempted to upload {len(list_of_contents)} files. The maximum allowed is {MAX_FILES}."
@@ -249,7 +256,8 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, hidden_numerical_results_style, initial_visibility_state.copy(),
                 legend_details_data,
-                select_deselect_buttons_disabled, select_deselect_buttons_disabled)
+                select_deselect_buttons_disabled, select_deselect_buttons_disabled,
+                export_button_disabled)
 
     fiber_data_list = []
     temp_file_paths = []
@@ -286,11 +294,19 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, hidden_numerical_results_style, initial_visibility_state.copy(),
                 legend_details_data,
-                select_deselect_buttons_disabled, select_deselect_buttons_disabled)
+                select_deselect_buttons_disabled, select_deselect_buttons_disabled,
+                export_button_disabled)
 
     try:
         plot_outputs = visualization.plot_fibers_for_layout(fiber_data_list)
         export_data_payload = plot_outputs.get('export_data', {"Individual Fibers": [], "Overall Summary": {}})
+        
+        # Habilitar el botón de exportar si hay datos para exportar
+        if export_data_payload and (export_data_payload.get("Individual Fibers") or export_data_payload.get("Overall Summary")):
+            export_button_disabled = False
+        else:
+            export_button_disabled = True
+
         summary_for_card = export_data_payload.get("Overall Summary", {})
         results_card_content = create_results_card(summary_for_card)
         current_numerical_results_style = visible_numerical_results_style if results_card_content else hidden_numerical_results_style
@@ -328,7 +344,8 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, current_numerical_results_style, initial_visibility_state.copy(),
                 legend_details_data, 
-                select_deselect_buttons_disabled, select_deselect_buttons_disabled)
+                select_deselect_buttons_disabled, select_deselect_buttons_disabled,
+                export_button_disabled) # Devolver estado del botón de exportar
     except Exception as e:
         alerts.append(dbc.Alert(f"Error generating plots: {str(e)}", color="danger", dismissable=True))
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, create_results_card({"error": "Error"}), alerts,
@@ -336,9 +353,9 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 hidden_legend_section_style, [], export_data_payload,
                 hidden_numerical_results_style, initial_visibility_state.copy(),
                 [], 
-                True, True)
+                True, True, True) # Deshabilitar todos los botones en caso de error
 
-# --- Callback para actualizar SOLO el store de visibilidad al hacer clic en un botón de ojo ---
+# --- Callbacks para visibilidad y selección (sin cambios respecto a la versión anterior) ---
 @app.callback(
     Output('visibility-store', 'data', allow_duplicate=True),
     Input({'type': 'visibility-btn', 'index': ALL}, 'n_clicks'), 
@@ -383,7 +400,6 @@ def handle_visibility_button_click_update_store(n_clicks_list, current_visibilit
     
     return updated_store_data
 
-# --- Callbacks para los botones "Seleccionar Todo" y "Deseleccionar Todo" ---
 @app.callback(
     Output('visibility-store', 'data', allow_duplicate=True),
     Input('select-all-btn', 'n_clicks'),
@@ -419,7 +435,6 @@ def deselect_all_fibers(n_clicks, legend_details, current_visibility_data):
     return updated_visibility_data
 
 
-# --- Callback para actualizar TODOS los iconos de los botones basado en el Store ---
 @app.callback(
     Output({'type': 'visibility-btn', 'index': ALL}, 'children'), 
     Input('visibility-store', 'data'),
@@ -444,7 +459,6 @@ def update_button_icons_from_store(visibility_data, button_ids, legend_details):
     
     return new_icons_children
 
-# --- Callback para actualizar la visibilidad del gráfico 3D basado en el Store ---
 @app.callback(
     Output('main-3d-plot', 'figure', allow_duplicate=True),
     Input('visibility-store', 'data'), 
