@@ -324,6 +324,9 @@ def plot_fibers_for_layout(fiber_data_list):
             font=dict(size=12, color=font_color_on_dark_paper),
             bgcolor='rgba(50, 50, 50, 0.7)', borderpad=2
         )],
+        hoverlabel=dict(
+            namelength=-1
+        ),
         **common_layout_args_fig_main
     )
     fig_sphere.update_layout(

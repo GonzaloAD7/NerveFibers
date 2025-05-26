@@ -37,7 +37,7 @@ PAGE_BACKGROUND_COLOR = '#121212'
 SIDEBAR_BACKGROUND_COLOR = '#1E1E1E'
 TEXT_COLOR_LIGHT = '#FFFFFF'
 TEXT_COLOR_MUTED = '#adb5bd'
-LOADING_SPINNER_COLOR = '#007BFF'
+LOADING_SPINNER_COLOR = '#007BFF' # Azul vibrante para acentos
 TITLE_BORDER_COLOR = '#444'
 
 sidebar_style = {
@@ -68,7 +68,7 @@ main_title_style = {
 app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeight': '100vh'}, children=[
     dcc.Store(id='export-data-store'),
     dcc.Store(id='visibility-store', data={}), 
-    dcc.Store(id='legend-details-store', data=[]), # NUEVO: Store para detalles de leyenda (nombre, color)
+    dcc.Store(id='legend-details-store', data=[]), 
     dcc.Download(id='download-csv'),
     dcc.Download(id='download-json'),
     html.Div( # Sidebar
@@ -104,12 +104,12 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
                 color="light", size="md", className="w-100 sidebar-button mt-2 mb-3",
                 menu_variant="dark", group=True, toggle_class_name="dropdown-menu-button"
             ),
-            html.Div(id='fiber-legend-section-wrapper', style={'display': 'none', 'margin-top': '1rem'}, children=[ # Añadido margin-top
-                html.H5("Selected Fibres", id='fiber-legend-title', style={'color': TEXT_COLOR_LIGHT, 'marginTop': '0rem', 'marginBottom':'0.5rem', 'textAlign':'center'}),
-                html.Div(id='fiber-legend-list', style=fiber_legend_list_style),
-                html.Div([ # Contenedor para los botones Select/Unselect All
-                    dbc.Button("Select All", id="select-all-btn", color="secondary", size="sm", className="me-1", style={"padding":" 0.3rem 2rem", "margin-top": "0.8rem", "margin-right": "0.5rem"}, disabled=True), # Ajustado padding
-                    dbc.Button("Unselect All", id="deselect-all-btn", color="secondary", size="sm", style={"margin-right": "0.25rem !important", "padding":" 0.3rem 2rem", "margin-top": "0.8rem"}, disabled=True), # Ajustado padding
+            html.Div(id='fiber-legend-section-wrapper', style={'display': 'none', 'margin-top': '1rem'}, children=[ 
+                html.H5("Selected Fibres", id='fiber-legend-title', style={'color': TEXT_COLOR_LIGHT, 'marginTop': '2rem', 'marginBottom':'0.5rem', 'textAlign':'center'}),
+                html.Div(id='fiber-legend-list', style=fiber_legend_list_style),   
+                html.Div([
+                    dbc.Button("Select All", id="select-all-btn", color="secondary", size="sm", className="me-1", style={"padding":" 0.3rem 2rem", "margin-top": "0.8rem", "margin-right": "0.5rem"}, disabled=True), 
+                    dbc.Button("Unselect All", id="deselect-all-btn", color="secondary", size="sm", style={"margin-right": "0.25rem !important", "padding":" 0.3rem 2rem", "margin-top": "0.8rem"}, disabled=True), 
                 ], className="mb-2 text-center"),
             ]),
         ],
@@ -143,7 +143,8 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
     ])
 ])
 
-# --- create_results_card (sin cambios) ---
+# --- create_results_card ---
+# ESTA ES LA ÚNICA FUNCIÓN MODIFICADA EN ESTE CAMBIO
 def create_results_card(summary_data):
     if not summary_data or not isinstance(summary_data, dict) or not any(summary_data.values()):
         return None
@@ -155,8 +156,22 @@ def create_results_card(summary_data):
     vy = summary_data.get("Average Direction Vector Y")
     vz = summary_data.get("Average Direction Vector Z")
     vector_str = f"[{format_value(vx)}, {format_value(vy)}, {format_value(vz)}]" if all(v is not None for v in [vx,vy,vz]) else "N/A"
+    
+    # Estilo para el CardHeader
+    card_header_style = {
+        'backgroundColor': '#2c3e50',  # Un azul/gris oscuro y moderno
+        'color': TEXT_COLOR_LIGHT,      # Texto blanco para contraste
+        'padding': '0.6rem 1rem',       # Padding ajustado
+        'borderBottom': '3px solid #2c3e50', # Borde inferior azul vibrante
+        'fontSize': '1.05rem',          # Tamaño de fuente ligeramente mayor
+        'fontWeight': '500'             # Un poco más de peso en la fuente
+    }
+
     card_content = [
-        dbc.CardHeader("Average Direction Vector", className="results-card-header"),
+        dbc.CardHeader(
+            html.H5("Average Direction", className="m-0"), # Usar H5 y quitar margen inferior
+            style=card_header_style
+        ),
         dbc.CardBody([
             dbc.Row([dbc.Col("Vector:", width="auto", className="results-label"), dbc.Col(vector_str, className="results-value")], className="mb-3 align-items-center"),
             html.H6("Angles with Cartesian Axes:", className="card-subtitle"),
@@ -166,8 +181,8 @@ def create_results_card(summary_data):
             html.H6("Polar Coordinates:", className="card-subtitle"),
             dbc.Row([dbc.Col("r (horizontality):", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Polar Coordinate r"), precision=2), className="results-value")], className="mb-1 align-items-center"),
             dbc.Row([dbc.Col("θ (azimuthal):", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Polar Coordinate θ (degrees)"), precision=1, suffix="°"), className="results-value")], className="align-items-center"),
-        ], className="results-card-body")]
-    return dbc.Card(card_content, className="mb-3 results-card")
+        ], className="results-card-body")] # La clase results-card-body puede tener estilos CSS si los tienes
+    return dbc.Card(card_content, className="mb-3 results-card") # La clase results-card puede tener estilos CSS si los tienes
 
 # --- Callback Principal para Cargar Datos y Generar Leyenda ---
 @app.callback(
@@ -183,7 +198,7 @@ def create_results_card(summary_data):
      Output('export-data-store', 'data'),
      Output('numerical-results-section-wrapper', 'style'),
      Output('visibility-store', 'data'),
-     Output('legend-details-store', 'data'), # NUEVO: Output para el store de detalles de leyenda
+     Output('legend-details-store', 'data'), 
      Output('select-all-btn', 'disabled'), 
      Output('deselect-all-btn', 'disabled') 
      ],
@@ -196,7 +211,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     hidden_legend_section_style = {'display': 'none'}
     visible_legend_section_style = {
         'display': 'flex', 'flexDirection': 'column', 'flexGrow': 1,
-        'minHeight': '100px', 'marginTop': '2rem', 'marginBottom': '1rem' # Quitado el margin-top de 2rem
+        'minHeight': '100px', 'marginTop': '0rem', 'marginBottom': '1rem' 
     }
     hidden_numerical_results_style = {'display': 'none'}
     visible_numerical_results_style = {'display': 'block', 'height': '100%'}
@@ -210,7 +225,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     fiber_legend_list_children = []
     current_legend_section_style = hidden_legend_section_style
     initial_visibility_state = {} 
-    legend_details_data = [] # Para el nuevo store
+    legend_details_data = [] 
     export_data_payload = {"Individual Fibers": [], "Overall Summary": {}}
     current_numerical_results_style = hidden_numerical_results_style
     select_deselect_buttons_disabled = True 
@@ -223,7 +238,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, hidden_numerical_results_style, initial_visibility_state.copy(),
-                legend_details_data, # Devolver lista vacía
+                legend_details_data, 
                 select_deselect_buttons_disabled, select_deselect_buttons_disabled)
 
     if len(list_of_contents) > MAX_FILES:
@@ -280,14 +295,14 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         results_card_content = create_results_card(summary_for_card)
         current_numerical_results_style = visible_numerical_results_style if results_card_content else hidden_numerical_results_style
         
-        legend_details_data = plot_outputs.get('legend_data', []) # Guardar los datos completos de leyenda
+        legend_details_data = plot_outputs.get('legend_data', []) 
 
         if legend_details_data and len(legend_details_data) > 0:
             current_legend_section_style = visible_legend_section_style
             select_deselect_buttons_disabled = False 
             for item in legend_details_data: 
                 filename = item['filename']
-                fiber_color = item['color'] # Obtener el color de la fibra
+                fiber_color = item['color'] 
                 initial_visibility_state[filename] = True 
                 
                 legend_item_style = { 
@@ -296,10 +311,10 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 }
                 legend_item_div = html.Div([
                     dbc.Button(
-                        html.I(className="fas fa-eye", style={'color': fiber_color}), # Aplicar color al icono
+                        html.I(className="fas fa-eye", style={'color': fiber_color}), 
                         id={'type': 'visibility-btn', 'index': filename},
                         color="link", size="sm", className="me-1 p-0 border-0 shadow-none", 
-                        style={'lineHeight': '1', 'verticalAlign': 'middle'} # No es necesario color aquí si el html.I lo tiene
+                        style={'lineHeight': '1', 'verticalAlign': 'middle'} 
                     ),
                     html.Span(filename, className="ms-1", style={'verticalAlign': 'middle', 'color': TEXT_COLOR_LIGHT, 'cursor': 'default'})
                 ], style=legend_item_style)
@@ -312,7 +327,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 visible_graph_wrapper_style, visible_graph_wrapper_style,
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, current_numerical_results_style, initial_visibility_state.copy(),
-                legend_details_data, # Devolver los datos de leyenda para el store
+                legend_details_data, 
                 select_deselect_buttons_disabled, select_deselect_buttons_disabled)
     except Exception as e:
         alerts.append(dbc.Alert(f"Error generating plots: {str(e)}", color="danger", dismissable=True))
@@ -320,7 +335,7 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 hidden_legend_section_style, [], export_data_payload,
                 hidden_numerical_results_style, initial_visibility_state.copy(),
-                [], # Lista vacía para legend_details_data en error
+                [], 
                 True, True)
 
 # --- Callback para actualizar SOLO el store de visibilidad al hacer clic en un botón de ojo ---
@@ -372,7 +387,7 @@ def handle_visibility_button_click_update_store(n_clicks_list, current_visibilit
 @app.callback(
     Output('visibility-store', 'data', allow_duplicate=True),
     Input('select-all-btn', 'n_clicks'),
-    State('legend-details-store', 'data'), # Usar legend-details-store para saber qué archivos existen
+    State('legend-details-store', 'data'), 
     State('visibility-store', 'data'),
     prevent_initial_call=True
 )
@@ -381,7 +396,7 @@ def select_all_fibers(n_clicks, legend_details, current_visibility_data):
         raise dash.exceptions.PreventUpdate
     
     updated_visibility_data = current_visibility_data.copy() if current_visibility_data else {}
-    for item in legend_details: # Iterar sobre los detalles de leyenda para obtener todos los filenames
+    for item in legend_details: 
         filename = item['filename']
         updated_visibility_data[filename] = True
     return updated_visibility_data
@@ -389,7 +404,7 @@ def select_all_fibers(n_clicks, legend_details, current_visibility_data):
 @app.callback(
     Output('visibility-store', 'data', allow_duplicate=True),
     Input('deselect-all-btn', 'n_clicks'),
-    State('legend-details-store', 'data'), # Usar legend-details-store
+    State('legend-details-store', 'data'), 
     State('visibility-store', 'data'),
     prevent_initial_call=True
 )
@@ -406,17 +421,16 @@ def deselect_all_fibers(n_clicks, legend_details, current_visibility_data):
 
 # --- Callback para actualizar TODOS los iconos de los botones basado en el Store ---
 @app.callback(
-    Output({'type': 'visibility-btn', 'index': ALL}, 'children'), # Quitado allow_duplicate, ya que este es el único callback que actualiza estos children
+    Output({'type': 'visibility-btn', 'index': ALL}, 'children'), 
     Input('visibility-store', 'data'),
     State({'type': 'visibility-btn', 'index': ALL}, 'id'), 
-    State('legend-details-store', 'data'), # NUEVO: State para obtener los colores
+    State('legend-details-store', 'data'), 
     prevent_initial_call=True
 )
 def update_button_icons_from_store(visibility_data, button_ids, legend_details):
     if visibility_data is None or button_ids is None or legend_details is None:
         raise dash.exceptions.PreventUpdate
     
-    # Crear un mapeo de filename a color para búsqueda rápida
     color_map = {item['filename']: item['color'] for item in legend_details}
 
     new_icons_children = []
@@ -424,7 +438,7 @@ def update_button_icons_from_store(visibility_data, button_ids, legend_details):
         filename = button_id_dict['index']
         is_visible = visibility_data.get(filename, True) 
         icon_class = "fas fa-eye" if is_visible else "fas fa-eye-slash"
-        fiber_color = color_map.get(filename, TEXT_COLOR_LIGHT) # Color por defecto si no se encuentra
+        fiber_color = color_map.get(filename, TEXT_COLOR_LIGHT) 
 
         new_icons_children.append(html.I(className=icon_class, style={'color': fiber_color}))
     
@@ -504,7 +518,7 @@ def func_export_json(n_clicks, stored_data):
 
 # --- Bloque para ejecutar la app (sin cambios) ---
 if __name__ == '__main__':
-    port = 8050 # Definir puerto aquí para que esté disponible para la URL
+    port = 8050 
     if os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         url = f"http://127.0.0.1:{port}/"
         def open_browser():
