@@ -53,7 +53,7 @@ content_style = {
 fiber_legend_list_style = {
     'overflowY': 'auto', 'overflowX': 'auto', 'padding': '0.5rem',
     'border': f'1px solid {TEXT_COLOR_LIGHT}20', 'borderRadius': '5px',
-    'maxHeight': 'calc(100vh - 33rem)' # Ajustado para dejar espacio a los nuevos botones
+    'maxHeight': 'calc(100vh - 33rem)' 
 }
 loading_component_style = {
     'flexGrow': 1, 'display': 'flex', 'flexDirection': 'column', 'position': 'relative'
@@ -68,6 +68,7 @@ main_title_style = {
 app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeight': '100vh'}, children=[
     dcc.Store(id='export-data-store'),
     dcc.Store(id='visibility-store', data={}), 
+    dcc.Store(id='legend-details-store', data=[]), # NUEVO: Store para detalles de leyenda (nombre, color)
     dcc.Download(id='download-csv'),
     dcc.Download(id='download-json'),
     html.Div( # Sidebar
@@ -103,18 +104,18 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
                 color="light", size="md", className="w-100 sidebar-button mt-2 mb-3",
                 menu_variant="dark", group=True, toggle_class_name="dropdown-menu-button"
             ),
-            html.Div(id='fiber-legend-section-wrapper', style={'display': 'none', 'margin-top': '1rem'}, children=[
+            html.Div(id='fiber-legend-section-wrapper', style={'display': 'none', 'margin-top': '1rem'}, children=[ # Añadido margin-top
                 html.H5("Selected Fibres", id='fiber-legend-title', style={'color': TEXT_COLOR_LIGHT, 'marginTop': '0rem', 'marginBottom':'0.5rem', 'textAlign':'center'}),
-                html.Div(id='fiber-legend-list', style=fiber_legend_list_style), 
-                html.Div([
-                    dbc.Button("Select All", id="select-all-btn", color="secondary", size="sm", className="select-buttons", style={"padding":" 0.3rem 2rem", "margin-top": "0.8rem", "margin-right": "0.5rem"}, disabled=True),
-                    dbc.Button("Unselect All", id="deselect-all-btn", color="secondary", size="sm", className="select-buttons", style={"margin-right": "0.25rem !important", "padding":" 0.3rem 2rem", "margin-top": "0.8rem"}, disabled=True),
-                ], className="mb-2 text-center"), # text-center para centrar los botones
+                html.Div(id='fiber-legend-list', style=fiber_legend_list_style),
+                html.Div([ # Contenedor para los botones Select/Unselect All
+                    dbc.Button("Select All", id="select-all-btn", color="secondary", size="sm", className="me-1", style={"padding":" 0.3rem 2rem", "margin-top": "0.8rem", "margin-right": "0.5rem"}, disabled=True), # Ajustado padding
+                    dbc.Button("Unselect All", id="deselect-all-btn", color="secondary", size="sm", style={"margin-right": "0.25rem !important", "padding":" 0.3rem 2rem", "margin-top": "0.8rem"}, disabled=True), # Ajustado padding
+                ], className="mb-2 text-center"),
             ]),
         ],
         style=sidebar_style,
     ),
-    html.Div(id="page-content", style=content_style, children=[ # El resto del layout no cambia
+    html.Div(id="page-content", style=content_style, children=[ 
         dcc.Loading(
             id="loading-content-spinner", type="default", color=LOADING_SPINNER_COLOR,
             style=loading_component_style, parent_style={'flexGrow': 1, 'display':'flex'},
@@ -182,20 +183,20 @@ def create_results_card(summary_data):
      Output('export-data-store', 'data'),
      Output('numerical-results-section-wrapper', 'style'),
      Output('visibility-store', 'data'),
-     Output('select-all-btn', 'disabled'), # NUEVO: Output para habilitar/deshabilitar botón
-     Output('deselect-all-btn', 'disabled') # NUEVO: Output para habilitar/deshabilitar botón
+     Output('legend-details-store', 'data'), # NUEVO: Output para el store de detalles de leyenda
+     Output('select-all-btn', 'disabled'), 
+     Output('deselect-all-btn', 'disabled') 
      ],
     [Input('upload-data', 'contents')],
     [State('upload-data', 'filename')]
 )
 def update_graphs_and_results(list_of_contents, list_of_names):
-    # print("DEBUG: update_graphs_and_results - INICIO") 
     initial_graph_wrapper_style = {'display': 'none'}
     visible_graph_wrapper_style = {'display': 'block'}
     hidden_legend_section_style = {'display': 'none'}
     visible_legend_section_style = {
         'display': 'flex', 'flexDirection': 'column', 'flexGrow': 1,
-        'minHeight': '100px', 'marginTop': '2rem', 'marginBottom': '1rem'
+        'minHeight': '100px', 'marginTop': '2rem', 'marginBottom': '1rem' # Quitado el margin-top de 2rem
     }
     hidden_numerical_results_style = {'display': 'none'}
     visible_numerical_results_style = {'display': 'block', 'height': '100%'}
@@ -209,12 +210,12 @@ def update_graphs_and_results(list_of_contents, list_of_names):
     fiber_legend_list_children = []
     current_legend_section_style = hidden_legend_section_style
     initial_visibility_state = {} 
+    legend_details_data = [] # Para el nuevo store
     export_data_payload = {"Individual Fibers": [], "Overall Summary": {}}
     current_numerical_results_style = hidden_numerical_results_style
-    select_deselect_buttons_disabled = True # Por defecto, deshabilitados
+    select_deselect_buttons_disabled = True 
 
     if list_of_contents is None or not list_of_contents:
-        # print("DEBUG: update_graphs_and_results - No contents, returning empty.") 
         alerts.append(dbc.Alert(
             "Drag and drop or select .wrl files to start.", color="info", dismissable=True, duration=8000,
             style={'position': 'fixed', 'top': '20px', 'left': '23rem', 'right': '3rem', 'zIndex': 1050, 'width': 'auto'}))
@@ -222,16 +223,17 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, hidden_numerical_results_style, initial_visibility_state.copy(),
+                legend_details_data, # Devolver lista vacía
                 select_deselect_buttons_disabled, select_deselect_buttons_disabled)
 
     if len(list_of_contents) > MAX_FILES:
         error_message = f"Error: You attempted to upload {len(list_of_contents)} files. The maximum allowed is {MAX_FILES}."
         alerts.append(dbc.Alert(error_message, color="danger", dismissable=True))
-        # print(f"DEBUG: update_graphs_and_results - Too many files: {len(list_of_contents)}") 
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, None, alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, hidden_numerical_results_style, initial_visibility_state.copy(),
+                legend_details_data,
                 select_deselect_buttons_disabled, select_deselect_buttons_disabled)
 
     fiber_data_list = []
@@ -262,13 +264,13 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         except OSError as e: print(f"Error deleting temp file {path}: {e}")
 
     if not fiber_data_list:
-        # print("DEBUG: update_graphs_and_results - No valid fiber data after processing.") 
         if not any(alert.color == "danger" for alert in alerts):
              alerts.append(dbc.Alert("No valid data from .wrl files.", color="info", dismissable=True))
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, None, alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, hidden_numerical_results_style, initial_visibility_state.copy(),
+                legend_details_data,
                 select_deselect_buttons_disabled, select_deselect_buttons_disabled)
 
     try:
@@ -277,12 +279,15 @@ def update_graphs_and_results(list_of_contents, list_of_names):
         summary_for_card = export_data_payload.get("Overall Summary", {})
         results_card_content = create_results_card(summary_for_card)
         current_numerical_results_style = visible_numerical_results_style if results_card_content else hidden_numerical_results_style
+        
+        legend_details_data = plot_outputs.get('legend_data', []) # Guardar los datos completos de leyenda
 
-        if plot_outputs.get('legend_data') and len(plot_outputs['legend_data']) > 0:
+        if legend_details_data and len(legend_details_data) > 0:
             current_legend_section_style = visible_legend_section_style
-            select_deselect_buttons_disabled = False # Habilitar botones si hay datos
-            for i, item in enumerate(plot_outputs['legend_data']): 
+            select_deselect_buttons_disabled = False 
+            for item in legend_details_data: 
                 filename = item['filename']
+                fiber_color = item['color'] # Obtener el color de la fibra
                 initial_visibility_state[filename] = True 
                 
                 legend_item_style = { 
@@ -291,33 +296,32 @@ def update_graphs_and_results(list_of_contents, list_of_names):
                 }
                 legend_item_div = html.Div([
                     dbc.Button(
-                        html.I(className="fas fa-eye"), 
+                        html.I(className="fas fa-eye", style={'color': fiber_color}), # Aplicar color al icono
                         id={'type': 'visibility-btn', 'index': filename},
                         color="link", size="sm", className="me-1 p-0 border-0 shadow-none", 
-                        style={'lineHeight': '1', 'verticalAlign': 'middle', 'color': TEXT_COLOR_LIGHT} 
+                        style={'lineHeight': '1', 'verticalAlign': 'middle'} # No es necesario color aquí si el html.I lo tiene
                     ),
                     html.Span(filename, className="ms-1", style={'verticalAlign': 'middle', 'color': TEXT_COLOR_LIGHT, 'cursor': 'default'})
                 ], style=legend_item_style)
                 fiber_legend_list_children.append(legend_item_div)
         else:
             current_legend_section_style = hidden_legend_section_style
-            # select_deselect_buttons_disabled permanece True
         
-        # print(f"DEBUG: update_graphs_and_results - FINAL initial_visibility_state before return: {initial_visibility_state}") 
         return (plot_outputs['main_3d'], plot_outputs['sphere'], plot_outputs['polar'],
                 results_card_content, alerts,
                 visible_graph_wrapper_style, visible_graph_wrapper_style,
                 current_legend_section_style, fiber_legend_list_children,
                 export_data_payload, current_numerical_results_style, initial_visibility_state.copy(),
+                legend_details_data, # Devolver los datos de leyenda para el store
                 select_deselect_buttons_disabled, select_deselect_buttons_disabled)
     except Exception as e:
-        # print(f"DEBUG: update_graphs_and_results - EXCEPTION during plotting: {e}") 
         alerts.append(dbc.Alert(f"Error generating plots: {str(e)}", color="danger", dismissable=True))
         return (empty_main_fig, empty_sphere_fig, empty_polar_fig, create_results_card({"error": "Error"}), alerts,
                 initial_graph_wrapper_style, initial_graph_wrapper_style,
                 hidden_legend_section_style, [], export_data_payload,
                 hidden_numerical_results_style, initial_visibility_state.copy(),
-                True, True) # Deshabilitar botones en caso de error
+                [], # Lista vacía para legend_details_data en error
+                True, True)
 
 # --- Callback para actualizar SOLO el store de visibilidad al hacer clic en un botón de ojo ---
 @app.callback(
@@ -329,7 +333,6 @@ def update_graphs_and_results(list_of_contents, list_of_names):
 def handle_visibility_button_click_update_store(n_clicks_list, current_visibility_data):
     ctx = dash.callback_context 
     if not ctx.triggered:
-        # print("DEBUG: handle_click - No trigger, preventing update.")
         raise dash.exceptions.PreventUpdate
 
     triggered_input = ctx.triggered[0] 
@@ -337,11 +340,9 @@ def handle_visibility_button_click_update_store(n_clicks_list, current_visibilit
     value = triggered_input['value'] 
 
     if value is None:
-        # print(f"DEBUG: handle_click - Triggered by n_clicks being None for {prop_id_str}. This is likely an initial render of the button. Preventing update.")
         raise dash.exceptions.PreventUpdate
     
     if '.' not in prop_id_str: 
-        # print(f"DEBUG: handle_click - Unexpected prop_id_str format: {prop_id_str}")
         raise dash.exceptions.PreventUpdate
         
     id_str = prop_id_str.rsplit('.', 1)[0] 
@@ -349,18 +350,14 @@ def handle_visibility_button_click_update_store(n_clicks_list, current_visibilit
     try:
         component_id = json.loads(id_str) 
     except json.JSONDecodeError:
-        # print(f"DEBUG: handle_click - Failed to parse component ID from: {id_str}")
         raise dash.exceptions.PreventUpdate
 
     if not isinstance(component_id, dict) or 'index' not in component_id or component_id.get('type') != 'visibility-btn':
-        # print(f"DEBUG: handle_click - Parsed component ID is not as expected: {component_id}")
         raise dash.exceptions.PreventUpdate
         
     filename_clicked = component_id['index']
-    # print(f"DEBUG: handle_visibility_button_click_update_store - Filename clicked: {filename_clicked}")
     
     if current_visibility_data is None: 
-        # print("DEBUG: handle_visibility_button_click_update_store - current_visibility_data is None, PREVENTING")
         raise dash.exceptions.PreventUpdate
 
     current_file_visibility = current_visibility_data.get(filename_clicked, True) 
@@ -368,7 +365,6 @@ def handle_visibility_button_click_update_store(n_clicks_list, current_visibilit
     
     updated_store_data = current_visibility_data.copy() 
     updated_store_data[filename_clicked] = new_visibility_for_file
-    # print(f"DEBUG: handle_visibility_button_click_update_store - Updated store data for {filename_clicked}: {new_visibility_for_file}")
     
     return updated_store_data
 
@@ -376,64 +372,62 @@ def handle_visibility_button_click_update_store(n_clicks_list, current_visibilit
 @app.callback(
     Output('visibility-store', 'data', allow_duplicate=True),
     Input('select-all-btn', 'n_clicks'),
+    State('legend-details-store', 'data'), # Usar legend-details-store para saber qué archivos existen
     State('visibility-store', 'data'),
-    State({'type': 'visibility-btn', 'index': ALL}, 'id'), # Obtener los IDs de todos los botones de ojo
     prevent_initial_call=True
 )
-def select_all_fibers(n_clicks, current_visibility_data, all_button_ids):
-    if n_clicks is None or not all_button_ids:
+def select_all_fibers(n_clicks, legend_details, current_visibility_data):
+    if n_clicks is None or not legend_details:
         raise dash.exceptions.PreventUpdate
     
-    print("DEBUG: select_all_fibers - Clicked")
     updated_visibility_data = current_visibility_data.copy() if current_visibility_data else {}
-    for button_id_dict in all_button_ids:
-        filename = button_id_dict['index']
+    for item in legend_details: # Iterar sobre los detalles de leyenda para obtener todos los filenames
+        filename = item['filename']
         updated_visibility_data[filename] = True
-    print(f"DEBUG: select_all_fibers - Updated store: {updated_visibility_data}")
     return updated_visibility_data
 
 @app.callback(
     Output('visibility-store', 'data', allow_duplicate=True),
     Input('deselect-all-btn', 'n_clicks'),
+    State('legend-details-store', 'data'), # Usar legend-details-store
     State('visibility-store', 'data'),
-    State({'type': 'visibility-btn', 'index': ALL}, 'id'), # Obtener los IDs de todos los botones de ojo
     prevent_initial_call=True
 )
-def deselect_all_fibers(n_clicks, current_visibility_data, all_button_ids):
-    if n_clicks is None or not all_button_ids:
+def deselect_all_fibers(n_clicks, legend_details, current_visibility_data):
+    if n_clicks is None or not legend_details:
         raise dash.exceptions.PreventUpdate
 
-    print("DEBUG: deselect_all_fibers - Clicked")
     updated_visibility_data = current_visibility_data.copy() if current_visibility_data else {}
-    for button_id_dict in all_button_ids:
-        filename = button_id_dict['index']
+    for item in legend_details:
+        filename = item['filename']
         updated_visibility_data[filename] = False
-    print(f"DEBUG: deselect_all_fibers - Updated store: {updated_visibility_data}")
     return updated_visibility_data
 
 
 # --- Callback para actualizar TODOS los iconos de los botones basado en el Store ---
 @app.callback(
-    Output({'type': 'visibility-btn', 'index': ALL}, 'children', allow_duplicate=True),
+    Output({'type': 'visibility-btn', 'index': ALL}, 'children'), # Quitado allow_duplicate, ya que este es el único callback que actualiza estos children
     Input('visibility-store', 'data'),
     State({'type': 'visibility-btn', 'index': ALL}, 'id'), 
+    State('legend-details-store', 'data'), # NUEVO: State para obtener los colores
     prevent_initial_call=True
 )
-def update_button_icons_from_store(visibility_data, button_ids):
-    # print(f"DEBUG: update_button_icons_from_store - INICIO - visibility_data: {visibility_data}")
-    if visibility_data is None or button_ids is None:
-        # print("DEBUG: update_button_icons_from_store - PREVENTING: visibility_data or button_ids is None")
+def update_button_icons_from_store(visibility_data, button_ids, legend_details):
+    if visibility_data is None or button_ids is None or legend_details is None:
         raise dash.exceptions.PreventUpdate
     
+    # Crear un mapeo de filename a color para búsqueda rápida
+    color_map = {item['filename']: item['color'] for item in legend_details}
+
     new_icons_children = []
     for i, button_id_dict in enumerate(button_ids): 
         filename = button_id_dict['index']
         is_visible = visibility_data.get(filename, True) 
         icon_class = "fas fa-eye" if is_visible else "fas fa-eye-slash"
-        new_icons_children.append(html.I(className=icon_class))
-        # print(f"DEBUG: update_button_icons_from_store - Button {i} (File: {filename}), Icon set to: {icon_class} (is_visible: {is_visible})")
+        fiber_color = color_map.get(filename, TEXT_COLOR_LIGHT) # Color por defecto si no se encuentra
+
+        new_icons_children.append(html.I(className=icon_class, style={'color': fiber_color}))
     
-    # print(f"DEBUG: update_button_icons_from_store - FIN - Returning {len(new_icons_children)} icons.")
     return new_icons_children
 
 # --- Callback para actualizar la visibilidad del gráfico 3D basado en el Store ---
@@ -444,9 +438,7 @@ def update_button_icons_from_store(visibility_data, button_ids):
     prevent_initial_call=True 
 )
 def update_plot_visibility_from_store(visibility_data, current_figure_dict):
-    # print(f"DEBUG: update_plot_visibility_from_store - INICIO - visibility_data: {visibility_data}")
     if current_figure_dict is None or not current_figure_dict.get('data') or visibility_data is None:
-        # print("DEBUG: update_plot_visibility_from_store - PREVENTING: Figure or visibility_data is None or figure has no data.")
         raise dash.exceptions.PreventUpdate
 
     figure_data_actually_changed = False
@@ -459,13 +451,10 @@ def update_plot_visibility_from_store(visibility_data, current_figure_dict):
             if current_trace_actual_visibility != desired_visibility_from_store:
                 trace_dict['visible'] = desired_visibility_from_store
                 figure_data_actually_changed = True
-                # print(f"DEBUG: update_plot_visibility_from_store - CHANGED Trace {i} (File: {filename}) visibility to {desired_visibility_from_store}")
     
     if not figure_data_actually_changed:
-        # print("DEBUG: update_plot_visibility_from_store - No actual changes to trace visibility, PREVENTING UPDATE.")
         raise dash.exceptions.PreventUpdate
     
-    # print(f"DEBUG: update_plot_visibility_from_store - FIN - Returning updated figure because changes were made.")
     return current_figure_dict
 
 # --- Callbacks de Exportación (sin cambios) ---
@@ -515,7 +504,7 @@ def func_export_json(n_clicks, stored_data):
 
 # --- Bloque para ejecutar la app (sin cambios) ---
 if __name__ == '__main__':
-    port = 8050
+    port = 8050 # Definir puerto aquí para que esté disponible para la URL
     if os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         url = f"http://127.0.0.1:{port}/"
         def open_browser():
