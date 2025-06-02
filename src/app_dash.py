@@ -73,7 +73,7 @@ app.layout = html.Div(style={'backgroundColor': PAGE_BACKGROUND_COLOR, 'minHeigh
     dcc.Download(id='download-json'),
     html.Div( # Sidebar
         [
-            html.H2("Nerve Fibers Direction Analyzer", className="display-6", style=main_title_style),
+            html.H2(html.Strong("Nerve Fibers Direction Analyzer"), className="display-6", style=main_title_style),
             dcc.Upload(
                 id='upload-data',
                 children=html.Div([
@@ -171,7 +171,6 @@ def create_results_card(summary_data):
         'fontWeight': '500'
     }
 
-    # --- NUEVO: obtener el número de fibras seleccionadas ---
     num_fibers = summary_data.get("Number of Selected Fibers", None)
 
     card_content = [
@@ -180,17 +179,19 @@ def create_results_card(summary_data):
             style=card_header_style
         ),
         dbc.CardBody([
-            # --- NUEVO: Mostrar el número de fibras seleccionadas si está disponible ---
             dbc.Row([
-                dbc.Col("Number of Selected Fibers:", width="auto", className="results-label"),
+                dbc.Col(html.Strong("Number of Selected Fibers:"), width="auto", className="results-label"),
                 dbc.Col(str(num_fibers) if num_fibers is not None else "N/A", className="results-value")
             ], className="mb-3 align-items-center"),
-            dbc.Row([dbc.Col("Vector:", width="auto", className="results-label"), dbc.Col(vector_str, className="results-value")], className="mb-3 align-items-center"),
-            html.H6("Angles with Cartesian Axes:", className="card-subtitle"),
+            dbc.Row([
+                dbc.Col(html.Strong("Vector direction:"), width="auto", className="results-label"),
+                dbc.Col(vector_str, className="results-value")
+            ], className="mb-3 align-items-center"),
+            html.H6(html.Strong("Angles with Cartesian Axes:"), className="card-subtitle"),
             dbc.Row([dbc.Col("X-Axis:", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Angle X (degrees)"), precision=1, suffix="°"), className="results-value")], className="mb-1 align-items-center"),
             dbc.Row([dbc.Col("Y-Axis:", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Angle Y (degrees)"), precision=1, suffix="°"), className="results-value")], className="mb-1 align-items-center"),
             dbc.Row([dbc.Col("Z-Axis:", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Angle Z (degrees)"), precision=1, suffix="°"), className="results-value")], className="mb-3 align-items-center"),
-            html.H6("Polar Coordinates:", className="card-subtitle"),
+            html.H6(html.Strong("Polar Coordinates:"), className="card-subtitle"),
             dbc.Row([dbc.Col("r (horizontality):", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Polar Coordinate r"), precision=2), className="results-value")], className="mb-1 align-items-center"),
             dbc.Row([dbc.Col("θ (azimuthal):", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Polar Coordinate θ (degrees)"), precision=1, suffix="°"), className="results-value")], className="align-items-center"),
         ], className="results-card-body")] 
