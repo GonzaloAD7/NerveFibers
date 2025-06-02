@@ -161,15 +161,18 @@ def create_results_card(summary_data):
     vy = summary_data.get("Average Direction Vector Y")
     vz = summary_data.get("Average Direction Vector Z")
     vector_str = f"[{format_value(vx)}, {format_value(vy)}, {format_value(vz)}]" if all(v is not None for v in [vx,vy,vz]) else "N/A"
-    
+
     card_header_style = {
-        'backgroundColor': '#2c3e50',  # Un azul/gris oscuro y moderno
-        'color': TEXT_COLOR_LIGHT,      # Texto blanco para contraste
-        'padding': '0.6rem 1rem',       # Padding ajustado
-        'borderBottom': '3px solid #2c3e50', # Borde inferior azul vibrante
-        'fontSize': '1.05rem',          # Tamaño de fuente ligeramente mayor
-        'fontWeight': '500'             # Un poco más de peso en la fuente
+        'backgroundColor': '#2c3e50',
+        'color': TEXT_COLOR_LIGHT,
+        'padding': '0.6rem 1rem',
+        'borderBottom': '3px solid #2c3e50',
+        'fontSize': '1.05rem',
+        'fontWeight': '500'
     }
+
+    # --- NUEVO: obtener el número de fibras seleccionadas ---
+    num_fibers = summary_data.get("Number of Selected Fibers", None)
 
     card_content = [
         dbc.CardHeader(
@@ -177,6 +180,11 @@ def create_results_card(summary_data):
             style=card_header_style
         ),
         dbc.CardBody([
+            # --- NUEVO: Mostrar el número de fibras seleccionadas si está disponible ---
+            dbc.Row([
+                dbc.Col("Number of Selected Fibers:", width="auto", className="results-label"),
+                dbc.Col(str(num_fibers) if num_fibers is not None else "N/A", className="results-value")
+            ], className="mb-3 align-items-center"),
             dbc.Row([dbc.Col("Vector:", width="auto", className="results-label"), dbc.Col(vector_str, className="results-value")], className="mb-3 align-items-center"),
             html.H6("Angles with Cartesian Axes:", className="card-subtitle"),
             dbc.Row([dbc.Col("X-Axis:", width="auto", className="results-label"), dbc.Col(format_value(summary_data.get("Angle X (degrees)"), precision=1, suffix="°"), className="results-value")], className="mb-1 align-items-center"),
@@ -308,6 +316,9 @@ def update_graphs_and_results(list_of_contents, list_of_names):
             export_button_disabled = True
 
         summary_for_card = export_data_payload.get("Overall Summary", {})
+        # --- Asegurar que el número de fibras seleccionadas esté en el resumen ---
+        summary_for_card = dict(summary_for_card) if summary_for_card else {}
+        summary_for_card["Number of Selected Fibers"] = len(export_data_payload.get("Individual Fibers", []))
         results_card_content = create_results_card(summary_for_card)
         current_numerical_results_style = visible_numerical_results_style if results_card_content else hidden_numerical_results_style
         
@@ -496,9 +507,13 @@ def func_export_csv(n_clicks, stored_data):
     try:
         df_individual = pd.DataFrame(stored_data["Individual Fibers"])
         csv_string = df_individual.to_csv(index=False, encoding='utf-8')
-        if stored_data.get("Overall Summary") and stored_data["Overall Summary"]:
+        # Añadir número de fibras seleccionadas al resumen
+        summary = stored_data.get("Overall Summary", {})
+        summary = dict(summary) if summary else {}
+        summary["Number of Selected Fibers"] = len(stored_data["Individual Fibers"])
+        if summary:
             csv_string += "\n\nOverall Summary\n"
-            summary_list = [stored_data["Overall Summary"]] if isinstance(stored_data["Overall Summary"], dict) else stored_data["Overall Summary"]
+            summary_list = [summary] if isinstance(summary, dict) else summary
             overall_df = pd.DataFrame(summary_list)
             csv_string += overall_df.to_csv(index=False, encoding='utf-8')
         else:
@@ -524,6 +539,11 @@ def func_export_json(n_clicks, stored_data):
             elif isinstance(obj, list): return [convert_numpy_types(i) for i in obj]
             return obj
         cleaned_data = convert_numpy_types(stored_data)
+        # Añadir número de fibras seleccionadas al resumen
+        if "Overall Summary" in cleaned_data:
+            summary = cleaned_data["Overall Summary"] or {}
+            summary["Number of Selected Fibers"] = len(cleaned_data.get("Individual Fibers", []))
+            cleaned_data["Overall Summary"] = summary
         content = json.dumps(cleaned_data, indent=4, ensure_ascii=False)
         return dict(content=content, filename="fiber_analysis_results.json", type="application/json", base64=False)
     except Exception as e:
