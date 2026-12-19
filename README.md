@@ -1,110 +1,110 @@
-# Analizador de Dirección de Fibras Nerviosas
+# Nerve Fiber Direction Analyzer
 
-Este proyecto es una aplicación web desarrollada en Python para el análisis y visualización de la orientación tridimensional de fibras nerviosas a partir de archivos en formato VRML (`.wrl`). La herramienta permite a los investigadores cargar conjuntos de datos de fibras, calcular sus direcciones principales individuales, estimar una dirección promedio robusta para el conjunto, y explorar estos resultados a través de una interfaz gráfica interactiva.
+This project is a Python web application for analyzing and visualizing the three-dimensional orientation of nerve fibers from VRML (`.wrl`) files. The tool lets researchers load fiber datasets, compute the principal direction of each individual fiber, estimate a robust average direction for the whole set, and explore these results through an interactive graphical interface.
 
-## Características Principales
+## Key Features
 
-* **Carga Múltiple de Archivos:** Permite subir y procesar múltiples archivos `.wrl` simultáneamente a través de una interfaz web.
-* **Parseo de Archivos VRML:** Extracción precisa de la geometría de las fibras (segmentos de línea) interpretando los nodos `IndexedLineSet`, `Coordinate` y `coordIndex`, manejando estructuras ramificadas.
-* **Análisis Direccional Individual:**
-    * Cálculo del vector director principal para cada fibra mediante Análisis de Componentes Principales (PCA).
-    * Cálculo del punto medio de cada fibra.
-* **Estimación de Dirección Promedio Robusta:**
-    * Cálculo de la dirección general promedio del conjunto de fibras utilizando el método del tensor de estructura, que es insensible al orden y al signo de los vectores individuales.
-    * Ajuste de signo del vector promedio para una orientación consistente.
-* **Visualización Interactiva Multi-Panel (Plotly & Dash):**
-    * **Vista Espacial 3D:** Renderizado de las fibras en 3D, con la opción de superponer sus vectores directores individuales y el vector promedio general a través de un menú desplegable.
-    * **Esfera de Dirección General:** Visualización de la dirección general promedio como dos flechas opuestas (indicando la línea de orientación) dentro de una esfera unitaria 3D, facilitando la comprensión de su orientación en el espacio.
-    * **Mapa Polar de Direcciones:** Representación 2D de todas las direcciones de las fibras (proyectadas al hemisferio norte) en un gráfico polar. El radio indica la "horizontalidad" ($r=0$ para vertical, $r=1$ para horizontal) y el ángulo representa el azimut (0-360°). La dirección promedio se destaca con una estrella.
-* **Presentación de Resultados Numéricos:** Visualización clara de los componentes del vector director promedio y sus ángulos con los ejes cartesianos.
-* **Leyenda Interactiva de Fibras:** Una lista de las fibras cargadas con controles para mostrar/ocultar selectivamente cada fibra en la vista 3D principal.
-* **Exportación de Datos:** Funcionalidad para exportar los resultados del análisis (vectores directores individuales, ángulos, promedio general) en formatos CSV y JSON.
-* **Interfaz Web Moderna:** Desarrollada con Dash y Dash Bootstrap Components para una experiencia de usuario amigable y responsiva.
- 
-## Arquitectura Modular
+* **Multiple File Upload:** Upload and process several `.wrl` files at once through a web interface.
+* **VRML File Parsing:** Accurate extraction of fiber geometry (line segments) by interpreting `IndexedLineSet`, `Coordinate` and `coordIndex` nodes, including branched structures.
+* **Individual Directional Analysis:**
+    * Computation of the principal direction vector of each fiber using Principal Component Analysis (PCA).
+    * Computation of the midpoint of each fiber.
+* **Robust Average Direction Estimation:**
+    * Computation of the overall average direction of the fiber set using the structure tensor method, which is insensitive to the order and sign of the individual vectors.
+    * Sign adjustment of the average vector for a consistent orientation.
+* **Interactive Multi-Panel Visualization (Plotly & Dash):**
+    * **3D Spatial View:** 3D rendering of the fibers, with the option to overlay their individual direction vectors and the overall average vector through a dropdown menu.
+    * **Overall Direction Sphere:** Visualization of the overall average direction as two opposite arrows (indicating the orientation axis) inside a 3D unit sphere, making its orientation in space easier to understand.
+    * **Polar Direction Map:** 2D representation of all fiber directions (projected onto the northern hemisphere) in a polar plot. The radius indicates "horizontality" ($r=0$ for vertical, $r=1$ for horizontal) and the angle represents the azimuth (0–360°). The average direction is highlighted with a star.
+* **Numerical Results Display:** Clear presentation of the components of the average direction vector and its angles with the Cartesian axes.
+* **Interactive Fiber Legend:** A list of the loaded fibers with controls to selectively show or hide each fiber in the main 3D view.
+* **Data Export:** Export the analysis results (individual direction vectors, angles, overall average) in CSV and JSON formats.
+* **Modern Web Interface:** Built with Dash and Dash Bootstrap Components for a friendly, responsive user experience.
 
-El proyecto está estructurado en varios módulos Python para una mejor organización y mantenibilidad:
+## Modular Architecture
 
-* **`app_dash.py`:** Script principal que define y ejecuta la aplicación web Dash, incluyendo el layout de la interfaz y los callbacks para la interactividad.
-* **`file_parser.py`:** Contiene la lógica para leer y parsear los archivos `.wrl`, extrayendo la geometría de las fibras.
-* **`analysis.py`:** Implementa los algoritmos para el análisis direccional (PCA para fibras individuales, tensor de estructura para el promedio, cálculo de ángulos).
-* **`visualization.py`:** Responsable de generar todas las figuras de Plotly y preparar datos para la leyenda y exportación.
-* *(Nota: `gui.py` y `main.py` corresponden a una versión anterior con Tkinter y no son el punto de entrada principal de la aplicación Dash actual).*
+The project is organized into several Python modules for better structure and maintainability:
 
-## Tecnologías Utilizadas
+* **`app_dash.py`:** Main script that defines and runs the Dash web application, including the interface layout and the callbacks for interactivity.
+* **`file_parser.py`:** Contains the logic to read and parse `.wrl` files and extract the fiber geometry.
+* **`analysis.py`:** Implements the directional analysis algorithms (PCA for individual fibers, structure tensor for the average, angle computation).
+* **`visualization.py`:** Generates all the Plotly figures and prepares the data for the legend and export.
+* *(Note: `gui.py` and `main.py` belong to an earlier Tkinter version and are not the main entry point of the current Dash application.)*
+
+## Technologies Used
 
 * **Python 3.x**
-* **Dash:** Framework para construir aplicaciones web analíticas.
-* **Plotly:** Biblioteca para la creación de gráficos interactivos.
-* **Dash Bootstrap Components:** Para mejorar el estilo y layout de la aplicación Dash.
-* **NumPy:** Para cálculos numéricos eficientes.
-* **scikit-learn:** Para el Análisis de Componentes Principales (PCA).
-* **Pillow (PIL):** Para el manejo de imágenes (usado en la versión anterior de Tkinter, y podría ser útil para futuras extensiones).
+* **Dash:** Framework for building analytical web applications.
+* **Plotly:** Library for creating interactive charts.
+* **Dash Bootstrap Components:** For improved styling and layout of the Dash application.
+* **NumPy:** For efficient numerical computation.
+* **scikit-learn:** For Principal Component Analysis (PCA).
+* **Pillow (PIL):** For image handling (used in the earlier Tkinter version, and potentially useful for future extensions).
 
-## Configuración e Instalación
+## Setup and Installation
 
-1.  **Prerrequisitos:**
-    * Asegúrate de tener Python 3.7 o superior instalado.
-    * Se recomienda el uso de un entorno virtual.
+1.  **Prerequisites:**
+    * Make sure you have Python 3.7 or later installed.
+    * Using a virtual environment is recommended.
 
-2.  **Clonar el Repositorio (si aplica) o Descargar los Archivos:**
+2.  **Clone the Repository (if applicable) or Download the Files:**
     ```bash
-    # git clone [URL_DEL_REPOSITORIO]
-    # cd [NOMBRE_DEL_PROYECTO]
+    # git clone [REPOSITORY_URL]
+    # cd [PROJECT_NAME]
     ```
 
-3.  **Crear y Activar Entorno Virtual (Recomendado):**
+3.  **Create and Activate a Virtual Environment (Recommended):**
     ```bash
     python -m venv venv
-    # En Windows:
+    # On Windows:
     # venv\Scripts\activate
-    # En macOS/Linux:
+    # On macOS/Linux:
     # source venv/bin/activate
     ```
 
-4.  **Instalar Dependencias:**
-    Asegúrate de tener un archivo `requirements.txt` con el siguiente contenido (o similar, basado en tus importaciones exactas):
+4.  **Install Dependencies:**
+    Make sure you have a `requirements.txt` file with the following content (or similar, based on your exact imports):
     ```
     dash
     dash-bootstrap-components
     plotly
     numpy
     scikit-learn
-    pandas # Usado para la exportación a CSV en app_dash.py
-    Pillow # Aunque la GUI principal es Dash, puede ser útil para otras cosas o si se reintroduce alguna imagen
+    pandas # Used for CSV export in app_dash.py
+    Pillow # Although the main GUI is Dash, it may be useful for other purposes or if an image is reintroduced
     ```
-    Luego, instala las dependencias:
+    Then install the dependencies:
     ```bash
     pip install -r requirements.txt
     ```
 
-## Cómo Ejecutar la Aplicación
+## Running the Application
 
-1.  Navega al directorio donde se encuentra `app_dash.py` (probablemente `src/`).
-2.  Ejecuta el siguiente comando en tu terminal:
+1.  Navigate to the directory containing `app_dash.py` (probably `src/`).
+2.  Run the following command in your terminal:
     ```bash
     python app_dash.py
     ```
-3.  Abre tu navegador web y ve a la dirección que se muestra en la consola (normalmente `http://127.0.0.1:8050/`).
+3.  Open your web browser and go to the address shown in the console (usually `http://127.0.0.1:8050/`).
 
-## Uso Básico
+## Basic Usage
 
-1.  **Cargar Archivos:** Usa el área de "Drag and Drop" o el botón "Click to Select Files" en la barra lateral para subir tus archivos `.wrl`.
-2.  **Visualización:** Los gráficos se actualizarán automáticamente:
-    * **Izquierda:** Visualización 3D de las fibras. Usa el menú desplegable arriba de este gráfico para mostrar/ocultar los vectores directores.
-    * **Derecha Arriba:** Esfera 3D mostrando la dirección general promedio con dos flechas opuestas.
-    * **Derecha Abajo:** Mapa polar mostrando la distribución de las orientaciones individuales (círculos de colores) y la promedio (estrella negra).
-3.  **Leyenda de Fibras:** En la barra lateral, aparecerá una lista de las fibras cargadas. Haz clic en el icono del ojo junto a cada nombre para mostrar u ocultar la fibra en la visualización 3D principal. Usa los botones "Select All" / "Unselect All" para controlar todas a la vez.
-4.  **Resultados Numéricos:** A la derecha de los gráficos, se mostrarán los detalles del vector director promedio (componentes y ángulos).
-5.  **Exportar Datos:** Usa el menú desplegable "Export Results" en la barra lateral para descargar los datos en formato CSV o JSON.
+1.  **Load Files:** Use the "Drag and Drop" area or the "Click to Select Files" button in the sidebar to upload your `.wrl` files.
+2.  **Visualization:** The charts update automatically:
+    * **Left:** 3D view of the fibers. Use the dropdown menu above this chart to show or hide the direction vectors.
+    * **Top Right:** 3D sphere showing the overall average direction with two opposite arrows.
+    * **Bottom Right:** Polar map showing the distribution of individual orientations (colored circles) and the average (black star).
+3.  **Fiber Legend:** A list of the loaded fibers appears in the sidebar. Click the eye icon next to each name to show or hide that fiber in the main 3D view. Use the "Select All" / "Unselect All" buttons to control all of them at once.
+4.  **Numerical Results:** The details of the average direction vector (components and angles) are shown to the right of the charts.
+5.  **Export Data:** Use the "Export Results" dropdown menu in the sidebar to download the data in CSV or JSON format.
 
-## Posibles Mejoras Futuras
+## Possible Future Improvements
 
-* Implementación de métricas cuantitativas de dispersión (ej. Anisotropía Fraccional del tensor de estructura promedio).
-* Opciones de personalización de colores y apariencia de los gráficos desde la interfaz.
-* Funcionalidad de clustering para agrupar fibras con orientaciones similares.
-* Optimización del rendimiento para conjuntos de datos muy grandes.
-* Mejoras adicionales en la interfaz de usuario para una experiencia aún más pulida.
+* Quantitative dispersion metrics (e.g. Fractional Anisotropy of the average structure tensor).
+* Options to customize chart colors and appearance from the interface.
+* Clustering to group fibers with similar orientations.
+* Performance optimization for very large datasets.
+* Further user interface improvements for an even more polished experience.
 
 ---
-*Este README describe la versión de la aplicación basada en Dash.*
+*This README describes the Dash-based version of the application.*
